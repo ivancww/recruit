@@ -1,9 +1,9 @@
 (function (root) {
   "use strict";
   root.RECRUIT_CONTENT = Object.freeze({
-    version: "v2.1.3",
+    version: "v2.1.4",
     theme: Object.freeze({ name: "AVA Recruit", subtitle: "Career Discovery & Recruitment Conversation System" }),
-    idealValues: Object.freeze(["收入有上升空間", "穩定收入", "時間自主", "工作有意義", "發展／晉升空間", "可以建立自己事業", "團隊環境", "專業成長", "Work-Life Balance", "公司福利"]),
+    idealValues: Object.freeze(["收入有上升空間", "時間自主", "工作有意義", "發展／晉升空間", "可以建立自己事業", "團隊環境", "專業成長", "Work-Life Balance", "工作穩定", "公司福利"]),
     currentValues: Object.freeze(["穩定收入", "公司福利", "固定工作時間", "清晰晉升制度", "工作穩定", "團隊支援", "專業身份", "固定假期", "熟悉工作環境", "其他"]),
     tradeoffs: Object.freeze({
       "穩定收入": ["每個月知道大概有幾多收入，生活比較容易安排。", "收入通常按薪酬制度、職級及公司調整，而唔係完全隨個人產出同比例增加。"],
@@ -18,9 +18,9 @@
       "其他": ["每個人珍惜現職的原因都可以不同。", "任何得到的價值，都值得一併理解維持它所需的投入和限制。"]
     }),
     industryGroups: Object.freeze([
-      { title: "個人與家庭保障", items: ["Medical", "Critical Illness", "Life", "Accident", "Saving", "Education", "Retirement"] },
-      { title: "一般保險／生活保障", items: ["Travel Insurance", "Home Insurance", "Motor Insurance", "Domestic Helper", "其他實際可處理的一般保險"] },
-      { title: "商業／企業需要", items: ["Office Insurance", "Employee Benefits", "Group Medical", "Employees’ Compensation／相關保障", "Commercial Property", "Liability"] }
+      { title: "個人／家庭保障", items: ["醫療", "危疾", "人壽", "意外", "儲蓄及退休"] },
+      { title: "公司／企業保障", items: ["僱員福利", "團體醫療", "辦公室及商業保險", "責任保險"] },
+      { title: "一般／生活保障", items: ["旅遊保險", "家居保險", "汽車保險"] }
     ]),
     lifeJourney: Object.freeze(["一個人", "工作", "建立家庭", "小朋友", "置業／資產", "旅遊／汽車／家居", "創業／公司", "僱員／企業保障", "退休"]),
     avaMethods: Object.freeze([

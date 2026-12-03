@@ -7,7 +7,7 @@
   const KEY = "ava:recruit:user-flow-overrides:v1";
   const PAGES = typeof module==="object" && module.exports ? require("./recruit-user-pages.js") : globalThis.RecruitUserPages;
   const EDITABLE = Object.freeze([
-    "welcome","ideal","why-three","employment","satisfaction","stay-reason",
+    "welcome","ideal","rank","why-three","employment","satisfaction","stay-reason",
     "desired-work","change-interest","financial-work","financial-tradeoff",
     "discovery-recap","industry-prospects","industry","ava-method","career-ladder",
     "career-tradeoff","path-choice","paths","income-intro","package-guide",

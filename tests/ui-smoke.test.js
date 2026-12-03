@@ -35,6 +35,7 @@ test("guided flow reaches income result without console errors", async () => {
   await page.click('[data-step="welcome"] [data-next]');
   for (let i = 0; i < 3; i += 1) await page.locator("#idealOptions .option").nth(i).click();
   await page.click('[data-step="ideal"] [data-next]');
+    await page.click('[data-step="rank"] [data-next]');
   await page.fill("#reasonInput0","重視收入");
   await page.click('[data-step="why-three"] [data-next]');
   await page.click('#employmentOptions [data-value="not-employed"]');
@@ -127,6 +128,7 @@ for (const viewport of [
     const selected=await page.locator("#idealOptions .option[aria-pressed='true']").count();
     assert.equal(selected,3);
     await page.click('[data-step="ideal"] [data-next]');
+    await page.click('[data-step="rank"] [data-next]');
     assert.ok(await page.locator("#whyThreeFields textarea").count()===3);
     const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
     assert.ok(dimensions.scroll<=dimensions.client,`interactive overflow ${dimensions.scroll} > ${dimensions.client}`);
@@ -288,5 +290,206 @@ test("AVA Studio Admin browser proof opens authorized Chinese Official editor an
  assert.equal(await page.getByRole("textbox",{name:"可能得到"}).inputValue(),"已驗證文字更新");
  assert.equal(new URL(page.url()).searchParams.has("avaAdminLaunch"),false);
  assert.deepEqual(errors,[]);
+ await page.close();
+});
+
+for(const viewport of [
+ {name:"phone",width:390,height:844},
+ {name:"foldable-unfolded",width:717,height:768},
+ {name:"ipad-portrait",width:768,height:1024},
+ {name:"ipad-landscape",width:1024,height:768}
+]){
+ test("Frontstage has no settings or User Edit controls; return sits above the main card: "+viewport.name,async()=>{
+  if(!browserAvailable)return test.skip("Chromium unavailable");
+  const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
+  const errors=[];page.on("pageerror",error=>errors.push(error.message));
+  await page.goto(baseUrl+"/index.html?avaEntry=frontend");
+  assert.equal(await page.locator("body").getAttribute("data-ava-mode"),"frontend");
+  for(const id of ["settingsButton","sessionsButton","modeButton"]){
+   assert.equal(await page.locator("#"+id).isVisible(),false,id+" must be hidden from Frontstage");
+  }
+  assert.equal(await page.locator(".recruit-user-edit-toolbar").isVisible(),false);
+  const outside=await page.evaluate(()=>{
+   const button=document.getElementById("avaReturnButton");
+   const card=document.querySelector(".flow-page.active .hero-card");
+   const nav=button.closest(".recruit-global-nav");
+   const rect=button.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
+   return {outside:!!nav&&!card.contains(button)&&!document.querySelector(".app-header").contains(button),
+     above:rect.bottom<=cardRect.top,contained:rect.left>=0&&rect.right<=innerWidth,
+     touch:rect.height>=44,overflow:document.documentElement.scrollWidth>innerWidth};
+  });
+  assert.equal(outside.outside,true);
+  assert.equal(outside.above,true);
+  assert.equal(outside.contained,true);
+  assert.equal(outside.touch,true);
+  assert.equal(outside.overflow,false);
+  await page.locator('[data-step="welcome"] [data-next]').click();
+  assert.equal(await page.locator('[data-step="ideal"].active .page-control [data-back]').count(),1);
+  const pageBack=await page.locator('[data-step="ideal"].active').evaluate(el=>{
+   const back=el.querySelector(".page-control [data-back]");
+   const card=el.querySelector(".question-card");
+   return back.getBoundingClientRect().bottom<=card.getBoundingClientRect().top;
+  });
+  assert.equal(pageBack,true);
+  await page.locator('[data-step="ideal"].active [data-back]').click();
+  assert.equal(await page.locator('[data-step="welcome"].active').count(),1);
+  assert.deepEqual(errors,[]);
+  await page.close();
+ });
+}
+test("User entry retains same Frontstage with in-place editor while Admin entry stays isolated",async()=>{
+ if(!browserAvailable)return test.skip("Chromium unavailable");
+ const page=await browser.newPage({viewport:{width:768,height:1024}});
+ await page.goto(baseUrl+"/index.html?avaEntry=user");
+ assert.equal(await page.locator("body").getAttribute("data-ava-mode"),"user");
+ assert.equal(await page.locator(".recruit-user-edit-toolbar").isVisible(),true);
+ assert.equal(await page.locator("#settingsButton").isVisible(),true);
+ assert.equal(await page.locator("#avaReturnButton").getAttribute("href"),
+   "https://ivancww.github.io/avaplatform/?avaSurface=user");
+ await page.goto(baseUrl+"/index.html?avaEntry=frontend");
+ assert.equal(await page.locator(".recruit-user-edit-toolbar").isVisible(),false);
+ await page.close();
+});
+
+const reviewSizes = [
+  ["ipad-portrait",768,1024], ["ipad-landscape",1024,768],
+  ["mobile",390,844], ["v5-unfolded",717,768],
+  ["v5-folded",360,800], ["desktop",1440,900]
+];
+
+for(const [device,width,height] of reviewSizes){
+  test(`ranked discovery and card navigation at ${device}`,async()=>{
+    assert.ok(browserAvailable,"Install Playwright Chromium for rendered acceptance");
+    const page=await browser.newPage({viewport:{width,height},reducedMotion:"reduce"});
+    const dir=path.join(root,"ui-snapshots");
+    fs.mkdirSync(dir,{recursive:true});
+    const capture=async name=>{
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+      await page.screenshot({path:path.join(dir,`${device}-${name}.png`),fullPage:true});
+    };
+    const next=()=>page.locator(".flow-page.active [data-next]").click();
+    await page.goto(baseUrl+"/index.html?avaEntry=frontend");
+    assert.equal(await page.locator(".brand-mark").innerText(),"R");
+    assert.equal(await page.locator(".header-actions").isVisible(),false);
+    await capture("header");
+    await next();
+    const options=page.locator("#idealOptions .option");
+    assert.equal(await options.count(),10);
+    assert.equal(await page.locator("#idealOptions").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),width>650?2:1);
+    const labels=await options.allTextContents();
+    for(let i=0;i<3;i++){
+      assert.equal(await page.locator(".flow-page.active [data-next]").isEnabled(),false);
+      await options.nth(i).click();
+    }
+    await options.nth(3).click();
+    assert.equal(await page.locator("#idealStatus").innerText(),"已選 3/3");
+    await capture("values");
+    await next();
+    await page.getByRole("button",{name:"上移"+labels[2],exact:true}).click();
+    await capture("ranking");
+    await next();
+    const fields=page.locator("#whyThreeFields textarea");
+    const headings=page.locator("#whyThreeFields h3");
+    assert.deepEqual(await headings.allTextContents(),[labels[0],labels[2],labels[1]].map((v,i)=>`Top ${i+1} · ${v}`));
+    const reasons=["希望慢慢累積儲備","想預留時間陪家人","每月開支容易安排"];
+    for(let i=0;i<3;i++)await fields.nth(i).fill(reasons[i]);
+    await capture("reasons");
+    await page.locator(".flow-page.active [data-back]").click();
+    await page.getByRole("button",{name:"上移"+labels[1],exact:true}).click();
+    await next();
+    await page.reload();
+    await page.click("#resumeButton");
+    assert.deepEqual(await fields.evaluateAll(nodes=>nodes.map(el=>el.value)),[reasons[0],reasons[2],reasons[1]]);
+    await fields.first().fill("");
+    await next();
+    await page.click('#employmentOptions [data-value="not-employed"]');
+    await next();
+    await next();
+    await page.click('#interestOptions [data-value="maybe"]');
+    for(let i=0;i<5;i++)await next();
+    assert.deepEqual(await page.locator("#industryGroups h3").allTextContents(),["個人／家庭保障","公司／企業保障","一般／生活保障"]);
+    await capture("scope");
+    const failed=await page.evaluate(()=>{
+      const pages=[...document.querySelectorAll(".flow-page")];
+      const invalid=[];
+      for(const page of pages.filter(p=>p.querySelector(".question-card"))){
+        pages.forEach(p=>p.classList.toggle("active",p===page));
+        const card=page.querySelector(".question-card").getBoundingClientRect();
+        const buttons=page.querySelectorAll("[data-back]");
+        const back=buttons[0].getBoundingClientRect();
+        const next=page.querySelector("[data-next]").getBoundingClientRect();
+        if(buttons.length!==1 || back.height<44 || back.top<document.querySelector("header").getBoundingClientRect().bottom ||
+          back.bottom>card.top || Math.abs(back.left-card.left)>1 || next.top<card.bottom ||
+          Math.abs(next.right-card.right)>1 || document.documentElement.scrollWidth>innerWidth)invalid.push(page.dataset.step);
+      }
+      return invalid;
+    });
+    assert.deepEqual(failed,[]);
+    await page.close();
+  });
+}
+
+test("candidate backup restores value-keyed reasons independently of the editor",async()=>{
+  const page=await browser.newPage();
+  await page.goto(baseUrl+"/index.html?avaEntry=frontend");
+  await page.click('[data-step="welcome"] [data-next]');
+  for(let i=0;i<3;i++)await page.locator("#idealOptions button").nth(i).click();
+  await page.click('[data-step="ideal"] [data-next]');
+  await page.click('[data-step="rank"] [data-next]');
+  const answers=["<客戶原文> & 需要","希望有發展","預留家庭時間"];
+  for(let i=0;i<3;i++)await page.fill("#reasonInput"+i,answers[i]);
+  await page.goto(baseUrl+"/index.html?avaEntry=user");
+  await page.click("#settingsButton");
+  const download=page.waitForEvent("download");
+  await page.click("#exportButton");
+  const backup=await (await download).path();
+  const data=JSON.parse(fs.readFileSync(backup,"utf8"));
+  assert.equal(data.sessions.length,1);
+  assert.deepEqual(Object.values(data.sessions[0].reasons),answers);
+  assert.ok(!JSON.stringify(data.userOverrides).includes(answers[2]));
+  const restored=await browser.newPage();
+  await restored.goto(baseUrl+"/index.html?avaEntry=user");
+  await restored.click("#settingsButton");
+  await Promise.all([restored.waitForEvent("load"),restored.locator("#importInput").setInputFiles(backup)]);
+  await restored.goto(baseUrl+"/index.html?avaEntry=frontend");
+  await restored.click("#resumeButton");
+  assert.deepEqual(await restored.locator("#whyThreeFields textarea").evaluateAll(nodes=>nodes.map(n=>n.value)),answers);
+  await page.close();await restored.close();
+});
+
+test("older candidate keeps obsolete choice evidence but must consciously reselect a current value",async()=>{
+ assert.ok(browserAvailable,"Browser regression requires Chromium");
+ const page=await browser.newPage({viewport:{width:768,height:1024}});
+ const old={
+  id:"candidate-legacy-recruit-2026",name:"Legacy candidate",
+  step:"why-three",updatedAt:"2026-11-20T12:00:00Z",
+  ideal:["收入有上升空間","穩定收入","時間自主"],
+  reasons:{"穩定收入":"原來嘅收入想法","時間自主":"舊想法"},
+  satisfaction:{},employment:"",current:[],income:{packageId:"PA18",mbAmount:10000}
+ };
+ await page.addInitScript(saved=>{
+  localStorage.setItem("ava:recruit:sessions:v2",JSON.stringify([saved]));
+  localStorage.setItem("ava:recruit:active-session:v2",saved.id);
+ },old);
+ await page.goto(baseUrl+"/index.html?avaEntry=frontend");
+ await page.click("#resumeButton");
+ assert.equal(await page.locator('[data-step="ideal"].active').count(),1);
+ assert.equal(await page.locator("#idealOptions .option").count(),10);
+ assert.equal(await page.locator('#idealOptions [data-value="穩定收入"]').count(),0);
+ assert.equal(await page.locator('#idealOptions [data-value="工作穩定"]').count(),1);
+ assert.match(await page.locator("#legacyIdealNote").innerText(),/穩定收入/);
+ assert.equal(await page.locator('#idealOptions .option[aria-pressed="true"]').count(),2);
+ await page.locator('#idealOptions [data-value="工作穩定"]').click();
+ await page.locator('[data-step="ideal"].active [data-next]').click();
+ await page.locator('[data-step="rank"].active [data-next]').click();
+ assert.equal(await page.locator('[data-step="why-three"].active').count(),1);
+ const store=await page.evaluate(()=>{
+  const item=JSON.parse(localStorage.getItem("ava:recruit:sessions:v2"))[0];
+  return {ideal:item.ideal,retired:item.retiredIdealSelections,oldReason:item.reasons["穩定收入"]};
+ });
+ assert.ok(store.ideal.includes("工作穩定"));
+ assert.ok(!store.ideal.includes("穩定收入"));
+ assert.deepEqual(store.retired,["穩定收入"]);
+ assert.equal(store.oldReason,"原來嘅收入想法");
  await page.close();
 });
