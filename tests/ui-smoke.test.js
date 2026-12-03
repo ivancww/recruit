@@ -456,3 +456,40 @@ test("candidate backup restores value-keyed reasons independently of the editor"
   assert.deepEqual(await restored.locator("#whyThreeFields textarea").evaluateAll(nodes=>nodes.map(n=>n.value)),answers);
   await page.close();await restored.close();
 });
+
+test("older candidate keeps obsolete choice evidence but must consciously reselect a current value",async()=>{
+ assert.ok(browserAvailable,"Browser regression requires Chromium");
+ const page=await browser.newPage({viewport:{width:768,height:1024}});
+ const old={
+  id:"candidate-legacy-recruit-2026",name:"Legacy candidate",
+  step:"why-three",updatedAt:"2026-11-20T12:00:00Z",
+  ideal:["收入有上升空間","穩定收入","時間自主"],
+  reasons:{"穩定收入":"原來嘅收入想法","時間自主":"舊想法"},
+  satisfaction:{},employment:"",current:[],income:{packageId:"PA18",mbAmount:10000}
+ };
+ await page.addInitScript(saved=>{
+  localStorage.setItem("ava:recruit:sessions:v2",JSON.stringify([saved]));
+  localStorage.setItem("ava:recruit:active-session:v2",saved.id);
+ },old);
+ await page.goto(baseUrl+"/index.html?avaEntry=frontend");
+ await page.click("#resumeButton");
+ assert.equal(await page.locator('[data-step="ideal"].active').count(),1);
+ assert.equal(await page.locator("#idealOptions .option").count(),10);
+ assert.equal(await page.locator('#idealOptions [data-value="穩定收入"]').count(),0);
+ assert.equal(await page.locator('#idealOptions [data-value="工作穩定"]').count(),1);
+ assert.match(await page.locator("#legacyIdealNote").innerText(),/穩定收入/);
+ assert.equal(await page.locator('#idealOptions .option[aria-pressed="true"]').count(),2);
+ await page.locator('#idealOptions [data-value="工作穩定"]').click();
+ await page.locator('[data-step="ideal"].active [data-next]').click();
+ await page.locator('[data-step="rank"].active [data-next]').click();
+ assert.equal(await page.locator('[data-step="why-three"].active').count(),1);
+ const store=await page.evaluate(()=>{
+  const item=JSON.parse(localStorage.getItem("ava:recruit:sessions:v2"))[0];
+  return {ideal:item.ideal,retired:item.retiredIdealSelections,oldReason:item.reasons["穩定收入"]};
+ });
+ assert.ok(store.ideal.includes("工作穩定"));
+ assert.ok(!store.ideal.includes("穩定收入"));
+ assert.deepEqual(store.retired,["穩定收入"]);
+ assert.equal(store.oldReason,"原來嘅收入想法");
+ await page.close();
+});
