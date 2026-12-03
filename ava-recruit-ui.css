@@ -259,3 +259,14 @@
 .journey-phase{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:32px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
 .ava-front .journey-phase-item,.ava-front .journey-phase-item.current{min-height:44px;padding:8px 10px;border:0;background:transparent;color:var(--ava-color-text-secondary);font-size:12px;box-shadow:none}
 .ava-front .journey-phase-item.current{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+/* Stage 2 accents distinguish each prospect while retaining AVA card styling. */
+[data-step="industry-prospects"] .prospect-card{border-top:4px solid #4774bc}
+[data-step="industry-prospects"] .prospect-card:nth-child(2){border-top-color:#168075}
+[data-step="industry-prospects"] .prospect-card:nth-child(3){border-top-color:#9667a6}
+[data-step="industry-prospects"] .prospect-card h3,
+[data-step="career-tradeoff"] .comparison-card h3{margin-top:0}
+[data-step="career-tradeoff"] .comparison-card p{margin-bottom:0}
+@media(min-width:651px){
+  [data-step="ava-method"] .method-grid,
+  [data-step="career-tradeoff"] .comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

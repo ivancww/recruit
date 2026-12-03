@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
   root.RECRUIT_CONTENT = Object.freeze({
-    version: "v2.1.5",
+    version: "v2.1.6",
     theme: Object.freeze({ name: "AVA Recruit", subtitle: "Career Discovery & Recruitment Conversation System" }),
     idealValues: Object.freeze(["收入有上升空間", "時間自主", "工作有意義", "發展／晉升空間", "可以建立自己事業", "團隊環境", "專業成長", "Work-Life Balance", "工作穩定", "公司福利"]),
     currentValues: Object.freeze(["穩定收入", "公司福利", "固定工作時間", "清晰晉升制度", "工作穩定", "團隊支援", "專業身份", "固定假期", "熟悉工作環境", "其他"]),
@@ -24,9 +24,18 @@
     ]),
     lifeJourney: Object.freeze(["一個人", "工作", "建立家庭", "小朋友", "置業／資產", "旅遊／汽車／家居", "創業／公司", "僱員／企業保障", "退休"]),
     avaMethods: Object.freeze([
-      { title: "Medical／MedicalClaims／MedSave", text: "由現有保障、保障年期、醫療成本改變，到退休後醫療及保費需要，逐步看清現有安排與需要有冇距離。", url: "https://ivancww.github.io/medicalclaims" },
-      { title: "Critical Illness／CI", text: "由保障額、停工期間、家庭支出及資產需要，理解保障是否符合實際生活情況。", url: "https://ivancww.github.io/CIApp" },
-      { title: "Saving", text: "由目標、時間及現有方法出發，以設定假設呈現長期結果，讓客戶自己判斷距離。", url: "https://ivancww.github.io/5pay" }
+      { title: "Medical", text: "了解醫療需要、現有保障同費用安排。", url: "https://ivancww.github.io/medical/?avaEntry=frontend" },
+      { title: "Critical Illness", text: "探索危疾保障及生活支援儲備需要。", url: "https://ivancww.github.io/critical-illness-/?avaEntry=frontend" },
+      { title: "Saving", text: "由儲蓄目標及時間出發，了解長期累積安排。", url: "https://ivancww.github.io/5pay-saving-plan/?avaEntry=frontend" },
+      { title: "退休管理", text: "探索如何將退休資產安排成持續收入。", url: "https://ivancww.github.io/everbliss/?avaEntry=frontend" }
+    ]),
+    careerBenefits: Object.freeze([
+      { title: "收入上升空間", text: "透過專業成長及業務發展，創造收入增長機會。" },
+      { title: "時間自主", text: "因應工作及客戶需要，靈活安排工作時間。" },
+      { title: "管理／晉升", text: "探索事業晉升、團隊建立及管理發展機會。" },
+      { title: "建立自己客戶基礎", text: "累積長期客戶關係、專業信譽及轉介機會。" },
+      { title: "免費參與公司旅遊", text: "符合適用公司計劃及資格要求，可有機會免費參與公司旅遊或獎勵旅程。" },
+      { title: "個人榮耀及公司殊榮", text: "透過專業成就，爭取個人獎項及公司表揚機會。" }
     ]),
     careerTradeoffs: Object.freeze([
       ["收入上升空間", "個人業務發展可帶來較大收入增長空間。", "收入未必固定，需要承受業績波動、建立客戶及持續活動。"],
