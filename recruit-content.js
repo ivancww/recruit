@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
   root.RECRUIT_CONTENT = Object.freeze({
-    version: "v2.1.4",
+    version: "v2.1.5",
     theme: Object.freeze({ name: "AVA Recruit", subtitle: "Career Discovery & Recruitment Conversation System" }),
     idealValues: Object.freeze(["收入有上升空間", "時間自主", "工作有意義", "發展／晉升空間", "可以建立自己事業", "團隊環境", "專業成長", "Work-Life Balance", "工作穩定", "公司福利"]),
     currentValues: Object.freeze(["穩定收入", "公司福利", "固定工作時間", "清晰晉升制度", "工作穩定", "團隊支援", "專業身份", "固定假期", "熟悉工作環境", "其他"]),
@@ -38,7 +38,7 @@
       flexible: { title: "漸進發展／Flexible Path", intro: "保留目前主要收入來源，以較彈性方式了解行業、學習專業知識及體驗工作模式，再決定下一步。", gets: ["保留主要收入來源", "Career Change 風險較低", "有時間實際了解行業"], costs: ["可投入時間較少", "發展速度可能較慢", "同時兼顧兩邊", "晚上／週末可能需要分配時間", "需要更高時間管理能力"] },
       fulltime: { title: "全力發展／Full-time Path", intro: "將主要時間投入保險事業，以較完整時間建立專業、客戶基礎及事業發展。", gets: ["投入時間較完整", "集中建立客戶及專業", "較完整參與培訓及團隊活動", "較多時間建立業務基礎"], costs: ["放棄／降低原有固定收入安全感", "初期收入可能波動", "財務壓力可能較大", "需要較高活動量及自律", "Career Change 心理壓力較高"] }
     }),
-    reflectionOptions: Object.freeze(["收入模式", "日常工作", "客戶來源", "AVA 工具如何使用", "新人如何開始", "Flexible Path", "Full-time Path", "晉升／管理", "實際挑戰", "福利／要求", "暫時未覺得適合", "想再考慮"]),
+    reflectionOptions: Object.freeze(["日常工作", "收入及發展", "如何開始", "其他"]),
     packages: Object.freeze({
       FP12: { name: "FP12", qualification: "高級文憑／副學士／學位畢業生／AIAPA（豁免入息證明）；持學生簽證的全日制非本地研究生；其他人士過去12個月總收入達 HK$108,000。", matching: "FYC 需達目標 MB 的 1.25 倍；第 1 年最多 12 個月並按比例計算。" },
       PA18: { name: "PA18", qualification: "學士至博士畢業生／AIAPA（豁免入息證明）；或過去12個月收入達 HK$120,000。", matching: "FYCC 需達目標 MB 的 1.5 倍；第 1 年最多 12 個月，第 2 年最多 6 個月並按比例計算。" },

@@ -17,12 +17,12 @@
     welcome:`<div class="hero-card"><span class="eyebrow">CAREER DISCOVERY</span><h1>先了解你想要嘅工作，<br>再了解保險業。</h1><p>呢個流程唔係要證明你適合。可能適合，亦可能唔適合；重點係將工作內容、可能得到嘅嘢同需要承擔嘅代價一齊看清楚。</p><div class="hero-actions"><button class="primary-button" data-next>開始探索</button><button class="secondary-button" id="resumeButton" hidden>繼續上次進度</button></div></div>`,
     ideal:q("01 · 我的理想工作","如果唔考慮工種，你理想中一份工作最重要係啲乜？","先揀最重要 3 項。選項只係幫你表達自己，冇標準答案。",`<div class="option-grid" id="idealOptions"></div><div class="selection-status" id="idealStatus">已選 0/3</div><p class="recruit-legacy-choice-note" id="legacyIdealNote" role="status" hidden></p>`,true,"排列 Top 3"),
     rank:q("01 · 我的理想工作","排列 Top 3","用上下箭嘴排列你揀嘅三項，將最重要嘅放喺第一位。",`<div class="rank-list" id="rankValues"></div>`,false,"繼續"),
-    employment:q("02 · 現時工作","你而家有冇一份主要工作？","",`<div class="single-options" id="employmentOptions"><button class="choice-card" data-value="employed">有，目前有主要工作</button><button class="choice-card" data-value="not-employed">暫時冇／情況不同</button></div>`,true,"繼續"),
+    employment:q("02 · 現時工作","你而家有冇一份主要工作？","",`<div class="single-options" id="employmentOptions"><button class="choice-card" data-value="employed">有，目前有主要工作</button><button class="choice-card" data-value="not-employed">暫時冇主要工作</button><button class="choice-card" data-value="other">其他</button></div>`,true,"繼續"),
     "why-three":q("01 · 最重要嘅三點","點解呢 3 點對你咁重要？","試下講下原因，了解你重視乜，比單純揀選項更重要。",`<div id="whyThreeFields" class="interview-questions"></div>`,false,"了解現職情況",true),
-    satisfaction:q("02 · 現時工作","而家份工，能唔能夠滿足你呢三個要求？","逐項睇吓現況，唔係為你評分。",`<div id="satisfactionFields" class="interview-questions"></div>`,false,"點解仍然做呢份工？",true),
-    "stay-reason":q("02 · 現時工作","點解你依然選擇做呢份工？","即使未能完全滿足，可能都有其他值得保留嘅原因。",`<label class="interview-label" for="stayReasonInput">主要原因（可留空，面談討論）</label><textarea id="stayReasonInput" rows="4" maxlength="800" placeholder="例如收入穩定、家庭責任、同事、暫時未有其他機會……"></textarea>`,false,"探索改變意願",true),
-    "change-interest":q("03 · 轉變意願","如果有工作更接近呢三點，你會唔會想了解？","唔需要即刻決定轉工，冇標準答案。",`<div class="single-options" id="interestOptions"><button class="choice-card" data-value="yes">想，願意了解新機會</button><button class="choice-card" data-value="maybe">未決定，想了解多啲</button><button class="choice-card" data-value="no">暫時唔想轉變</button></div>`,true,"了解理財策劃工作"),
-    "desired-work":q("03 · 理想工作","真係搵嘅話，邊種類型嘅工作最吸引你？","由你想要嘅工作出發，唔預設理財行業一定適合。",`<div class="single-options" id="desiredOptions"><button class="choice-card" data-value="employee">受僱工作，制度及職責清晰</button><button class="choice-card" data-value="professional">專業顧問，以知識服務客戶</button><button class="choice-card" data-value="business">自主經營，建立個人事業</button><button class="choice-card" data-value="flexible">工作時間較靈活，逐步發展</button><button class="choice-card" data-value="unsure">仲未有特定方向</button></div><label class="interview-label" for="desiredDetailInput">你心目中嘅工作（可選填）</label><textarea id="desiredDetailInput" rows="3" maxlength="600" placeholder="例如想去邊個行業、想有乜唔同……"></textarea>`,false,"看看有冇興趣了解新機會",true),
+    satisfaction:q("02 · 現時工作","你覺得而家份工，同你想要嘅工作有幾接近？","",`<div id="satisfactionOptions" class="single-options"><button class="choice-card" data-value="close">幾接近</button><button class="choice-card" data-value="partial">有啲地方未滿足</button><button class="choice-card" data-value="far">差距比較大</button><button class="choice-card" data-value="other">其他</button></div>`,false,"繼續",true),
+    "stay-reason":q("02 · 現時工作","點解你依然選擇做呢份工？","",`<div id="stayOptions" class="single-options"><button class="choice-card" data-value="income">收入穩定</button><button class="choice-card" data-value="familiar">熟悉工作環境</button><button class="choice-card" data-value="family">家庭或生活需要</button><button class="choice-card" data-value="other">其他</button></div>`,false,"探索改變意願",true),
+    "change-interest":q("03 · 轉變意願","如果有工作更接近呢三點，你會唔會想了解？","唔需要即刻決定轉工，冇標準答案。",`<div class="single-options" id="interestOptions"><button class="choice-card" data-value="yes">想，願意了解新機會</button><button class="choice-card" data-value="maybe">未決定，想了解多啲</button><button class="choice-card" data-value="no">暫時唔想轉變</button><button class="choice-card" data-value="other">其他</button></div>`,true,"了解理財策劃工作"),
+    "desired-work":q("03 · 理想工作","邊種類型嘅工作最吸引你？","",`<div class="single-options" id="desiredOptions"><button class="choice-card" data-value="employee">受僱工作，制度及職責清晰</button><button class="choice-card" data-value="professional">專業顧問，以知識服務客戶</button><button class="choice-card" data-value="business">自主經營，建立個人事業</button><button class="choice-card" data-value="other">其他</button></div>`,false,"繼續",true),
     "financial-work":q("04 · 理財策劃工作","理財策劃工作，實際上係做乜？","認識工作內容後，再判斷有冇機會符合你嘅三項要求。",`<div class="prospect-grid"><article class="prospect-card"><h3>了解客戶</h3><p>聆聽人生目標、家庭需要及現有財務保障。</p></article><article class="prospect-card"><h3>分析及規劃</h3><p>理解醫療、危疾、儲蓄及退休需要，按規定提供合適方案。</p></article><article class="prospect-card"><h3>長期服務</h3><p>定期保障檢視、跟進變化、協助索償及維繫關係。</p></article></div><p class="disclaimer">工作亦涉及主動開拓客戶、專業學習、合規要求同不穩定收入。</p>`,false,"睇得到同付出",true),
     "financial-tradeoff":q("04 · 理財工作嘅取捨","可能得到啲乜？又需要付出啲乜？","同樣用「得到 × 代價」去了解理財工作，不預設你一定適合。",`<div id="firstCareerTradeoffs" class="comparison-grid"></div><p class="disclaimer">你可以選擇繼續了解，亦可以維持現況，唔需要作招聘承諾。</p>`,false,"整理探索結果",true),
     "discovery-recap":q("第一階段 · 職業探索","先整理你想要嘅工作，再了解另一個選擇","你所重視嘅價值，會係接落嚟判斷理財策劃工作係咪適合自己嘅參考，而唔係由 App 幫你評分。",`<div class="discovery-journey" aria-label="職業探索流程"><div class="discovery-node">理想工作<span>選出你最重視嘅三項</span></div><div class="discovery-node">現時工作<span>你已經擁有啲乜</span></div><div class="discovery-node">取捨分析<span>得到同代價一齊睇</span></div></div><div id="discoveryRecap" class="discovery-recap"></div><p class="disclaimer">以上係你自己嘅探索答案，冇自動配對結論。下一階段只係了解行業前景、職級及工作模式，唔代表轉工決定。</p>`,false,"了解理財策劃行業前景",true),
@@ -31,8 +31,8 @@
     "ava-method":q("04 · AVA 方法","將複雜問題，變成客戶容易理解嘅一步一步","AVA 唔只係 Apps；佢係由現況、目標、數字差距到自主決定嘅工作方法。",`<div class="method-grid" id="methodCards"></div>`,false,"了解職業發展路線",true),
     "career-ladder":q("第二階段 · 職級及發展","由學習專業，到個人業務，再到管理發展","先理解工作發展嘅方向，避免用未核實嘅職級名稱、晉升年期或收入承諾。",`<div class="career-ladder" id="careerLadder"><div class="ladder-step"><div class="ladder-index">01</div><div><h3>新人入門 · New Agent</h3><p>完成適用培訓及資格要求，學習產品、服務流程、客戶溝通與業務紀律。</p></div></div><div class="ladder-step"><div class="ladder-index">02</div><div><h3>個人業務發展</h3><p>建立客戶基礎、持續跟進、保障檢視、累積轉介及個人專業能力。</p></div></div><div class="ladder-step"><div class="ladder-index">03</div><div><h3>管理方向 · AUM／團隊發展</h3><p>有意向並符合公司正式要求，可進一步了解團隊、招聘、培訓與管理責任。</p></div></div></div><p class="disclaimer">以上為職涯里程碑，唔代表完整 AIA 官方職級階梯。AUM 以外嘅正式職級、晉升條件、年資及待遇，必須待官方資料核實後先展示。</p>`,false,"比較行業機會同挑戰",true),
     "career-tradeoff":q("05 · 得到 × 代價","保險事業都要用同一把尺去看","唔只講可能得到嘅嘢，亦同時睇背後需要承擔嘅要求。",`<div class="comparison-grid" id="careerTradeoffs"></div>`,false,"睇如何開始",true),
-    "path-choice":q("06 · 如何開始","如果你覺得呢個行業有值得了解嘅地方，你比較想用咩方式探索？","",`<div class="single-options" id="pathOptions"><button class="choice-card" data-value="flexible"><strong>漸進發展／Flexible Path</strong><small>保留主要收入來源，邊學習、邊體驗，再決定下一步。</small></button><button class="choice-card" data-value="fulltime"><strong>全力發展／Full-time Path</strong><small>將主要時間投入專業、客戶基礎及事業發展。</small></button><button class="choice-card" data-value="unknown"><strong>我仲未知道</strong><small>先用相同框架比較兩種模式。</small></button></div>`,true,"比較 Career Path"),
-    paths:q("06 · 雙 Career Path","兩種投入方式，冇高低之分","",`<div class="path-grid" id="pathCards"></div><div id="availabilityPanel" class="availability-panel" hidden><h3>Flexible Path 現實時間盤點</h3><div class="field-grid"><label>每星期可投入時間<input id="hoursInput" type="number" min="0" max="80" inputmode="numeric" placeholder="例如 8"></label><label>平日晚間<select id="eveningInput"><option value="">請選擇</option><option>大部分可以</option><option>部分日子可以</option><option>較難安排</option></select></label><label>週末<select id="weekendInput"><option value="">請選擇</option><option>大部分可以</option><option>部分時間可以</option><option>較難安排</option></select></label><label>個人／家庭限制<input id="constraintInput" maxlength="120" placeholder="可選填"></label></div><div class="mini-timeline">${["現在","探索期","學習","建立基礎","評估點","再決定"].map(x=>`<span>${x}</span>`).join("")}</div></div>`,false,"了解收入模式",true),
+    "path-choice":q("06 · 如何開始","如果你覺得呢個行業有值得了解嘅地方，你比較想用咩方式探索？","",`<div class="single-options" id="pathOptions"><button class="choice-card" data-value="flexible"><strong>漸進發展／Flexible Path</strong><small>保留主要收入來源，邊學習、邊體驗，再決定下一步。</small></button><button class="choice-card" data-value="fulltime"><strong>全力發展／Full-time Path</strong><small>將主要時間投入專業、客戶基礎及事業發展。</small></button><button class="choice-card" data-value="unknown"><strong>我仲未知道</strong><small>先用相同框架比較兩種模式。</small></button><button class="choice-card" data-value="other">其他</button></div>`,true,"比較 Career Path"),
+    paths:q("06 · 雙 Career Path","兩種投入方式，冇高低之分","",`<div class="path-grid" id="pathCards"></div>`,false,"了解收入模式",true),
     "income-intro":q("07 · Income Simulator","收入由邊度形成？","",`<div class="income-formula"><span>個人業務</span><b>＋</b><span>適用津貼</span><b>＋</b><span>持續發展收入</span><b>＋</b><span>適用獎勵／管理發展</span></div><p class="disclaimer">具體項目按現有正式 Recruit Engine、所選計劃及輸入假設計算。模擬結果並非收入保證。</p>`,false,"建立簡單情境"),
     "package-guide":q("07 · Recruitment Packages","三個招聘方案，先了解再選擇","比較津貼選項、入職資格與計算方式。以下根據現有 Recruit 資料展示，並非已核實的最新公司招聘條款。",`<div class="package-grid" id="packageCards" aria-label="招聘方案選擇"></div><div class="package-comparison"><h3>三個方案比較</h3><div class="table-wrap" tabindex="0" aria-label="招聘方案比較表"><table><thead><tr><th>項目</th><th>FP12</th><th>PA18</th><th>TTFS</th></tr></thead><tbody><tr><th>每月 MB 選項</th><td>$10k／$15k／$20k／$30k</td><td>$10k／$15k／$20k／$30k／$40k／$50k</td><td>$25k／$40k／$60k／$80k</td></tr><tr><th>引擎計算年期</th><td>第 1 年，最多 12 個月</td><td>第 1 年 12 個月；第 2 年 6 個月</td><td>首 3 年，每年 12 個月</td></tr><tr><th>配對規則</th><td>FYC／1.25 上限</td><td>FYC／1.5 上限</td><td>引擎按 MB 直接計算</td></tr></tbody></table></div></div><p class="disclaimer">注意：方案資格須另經正式核實，程式不會自動判斷申請人是否合資格。TTFS 目前引擎未完整建模相關門檻與批核條件。所有金額只作情境示範，非收入承諾。</p>`,false,"使用所選方案計算",true),
     "income-input":q("07 · Simple Scenario","先建立第 1 年情境","預設唔放入任何收入假設，由你按實際情況輸入；如要保留原有逐年控制，可展開 7 年詳細設定。",`<div class="sim-grid"><label>Recruitment Package<select id="packageInput"></select></label><label>目標每月津貼（MB）<select id="mbInput"></select></label><label>醫療保費<input id="medInput" inputmode="numeric" value="0"></label><label>危疾保費<input id="ciInput" inputmode="numeric" value="0"></label><label>儲蓄保費<input id="savInput" inputmode="numeric" value="0"></label></div><div id="requirementSummary" class="callout"></div><div class="check-row"><label><input id="continuousInput" type="checkbox"> 連續 MDRT 額外花紅</label><label><input id="excellentInput" type="checkbox"> 卓越顧問花紅</label></div><details id="yearEditor"><summary>查看／設定 7 年詳細業務</summary><div class="table-wrap"><table><thead><tr><th>年份</th><th>醫療</th><th>危疾</th><th>儲蓄</th></tr></thead><tbody id="yearInputs"></tbody></table></div></details>`,false,"計算情境",true),
@@ -42,9 +42,10 @@
     complete:`<div class="hero-card"><span class="eyebrow">REFLECTION SAVED</span><h1>可能適合，亦可能唔適合。</h1><p>你已經保存今次探索。下次可以由目前進度繼續，亦可以切換 Flexible／Full-time Path，前面嘅理想工作與現職資料會保留。</p><div class="hero-actions"><button class="primary-button" id="reviewButton">查看我的整理</button><button class="secondary-button" id="newSessionButton">建立另一個 Session</button></div></div>`
   };
   function q(label,title,support,body,disabled,next,wide,back="返回"){return `<div class="page-control"><button class="secondary-button" data-back>← ${back}</button><span class="page-count" aria-label="當前步驟"></span></div><div class="question-card${wide?" wide":""}"><span class="step-label">${label}</span><h2>${title}</h2>${support?`<p>${support}</p>`:""}${body}</div><div class="flow-actions flow-actions--below"><button class="primary-button" data-next ${disabled?"disabled":""}>${next}</button></div>`}
-  const shell=document.getElementById("flowShell"); shell.innerHTML=`<div id="journeyPhase" class="journey-phase" aria-label="招聘探索階段"></div>`+steps.map(s=>`<section class="flow-page" data-step="${s}">${pages[s]}</section>`).join("");
+  const shell=document.getElementById("flowShell"); shell.innerHTML=steps.map(s=>`<section class="flow-page" data-step="${s}">${pages[s]}</section>`).join("")+`<nav id="journeyPhase" class="journey-phase" aria-label="快速前往"></nav>`;
   let sessions=read(KEYS.sessions,[]), activeId=localStorage.getItem(KEYS.active), mode="recruiter", step="welcome", result=null;
   let state=fresh();
+  let shortcutReturn=null;
   let userEditor=null;
   function fresh(){return {id:`candidate-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name:"Candidate",updatedAt:new Date().toISOString(),step:"welcome",ideal:[],employment:"",current:[],reasons:{},satisfaction:{},stayReason:"",changeInterest:"",desiredType:"",desiredDetail:"",path:"",availability:{},income:{packageId:"PA18",mbAmount:10000,years:Array.from({length:7},()=>({med:0,ci:0,sav:0})),continuousMdrt:false,excellentAgent:false},salary:{monthly:0,growth:0,bonus:0},reflection:[]}}
   function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
@@ -57,6 +58,7 @@
     if(!flow.includes(target))return;
     // Older candidate responses are evidence, not silently interchangeable values.
     // "穩定收入" is NOT auto-renamed to "工作穩定": their meanings differ.
+    if(["ideal","rank","why-three"].includes(target)){
     const previous=Array.isArray(state.ideal)?state.ideal:[];
     const current=previous.map(value=>value==="工作與生活平衡"?"Work-Life Balance":value);
     const retired=previous.filter(value=>!C.idealValues.includes(value)&&value!=="工作與生活平衡");
@@ -72,24 +74,32 @@
         state.satisfaction["Work-Life Balance"]=state.satisfaction["工作與生活平衡"];
     }
     state.ideal=[...new Set(current.filter(value=>C.idealValues.includes(value)))].slice(0,3);
-    if((retired.length && target!=="welcome") ||
-       (steps.indexOf(target)>steps.indexOf("ideal") &&
-        steps.indexOf(target)<steps.indexOf("complete") && state.ideal.length!==3))
+    }
+    if(["rank","why-three"].includes(target) && state.ideal.length!==3)
       target="ideal";
     step=target;
     const at=flow.indexOf(step);
     const anchor=steps.includes(step)?step:flow.slice(0,at).reverse().find(x=>steps.includes(x))||"welcome";
     const phase=document.getElementById("journeyPhase");
     const phaseIndex=steps.indexOf(anchor)<steps.indexOf("industry-prospects")?0:steps.indexOf(anchor)<steps.indexOf("income-intro")?1:2;
-    phase.hidden=step==="welcome"||step==="complete";
+    phase.hidden=false;
     phase.innerHTML=["職業探索","行業前景／職級","方案及收入"].map((name,i)=>
-      `<span class="journey-phase-item${i===phaseIndex?" current":""}${i<phaseIndex?" finished":""}"${i===phaseIndex?' aria-current="step"':""}>${i+1}. ${name}</span>`).join("");
+      `<button type="button" class="journey-phase-item${i===phaseIndex?" current":""}" data-jump="${["ideal","industry-prospects","income-intro"][i]}"${i===phaseIndex?' aria-current="step"':""}>${name}</button>`).join("");
+    phase.querySelectorAll("[data-jump]").forEach(button=>button.onclick=()=>{
+      if(step==="welcome" && activeId){
+        const saved=sessions.find(session=>session.id===activeId);
+        if(saved)state=saved;
+      }
+      shortcutReturn={from:step,to:button.dataset.jump};
+      go(button.dataset.jump);
+    });
     document.querySelectorAll(".flow-page").forEach(p=>p.classList.toggle("active",p.dataset.step===step));
     document.querySelectorAll(`[data-step="${step}"] .page-count`).forEach(el=>{el.textContent=`${at} / ${flow.length-2}`});
     document.getElementById("progressFill").style.width=`${Math.max(0,at)/(flow.length-2)*100}%`;
     render();if(userEditor)userEditor.afterRender();if(persist)save();window.scrollTo({top:0,behavior:"smooth"});
   }
   function next(){
+    shortcutReturn=null;
     const flow=flowSteps(),i=flow.indexOf(step);
     if(step==="ideal" && state.ideal.length!==3)return;
     if(step==="employment"&&state.employment!=="employed"){go("desired-work");return}
@@ -97,6 +107,9 @@
     go(flow[Math.min(i+1,flow.length-1)]);
   }
   function back(){
+    if(shortcutReturn && step===shortcutReturn.to){
+      const target=shortcutReturn.from;shortcutReturn=null;go(target);return;
+    }
     const flow=flowSteps(),i=flow.indexOf(step);
     if(step==="desired-work"&&state.employment!=="employed"){go("employment");return}
     go(flow[Math.max(i-1,0)]);
@@ -114,10 +127,10 @@
     if(step==="employment")renderSingle("employmentOptions",state.employment);
     if(step==="rank")renderRanking();
     if(step==="why-three")renderWhyThree();
-    if(step==="satisfaction")renderSatisfaction();
-    if(step==="stay-reason")bindInterviewText("stayReasonInput","stayReason");
+    if(step==="satisfaction")renderInterviewSingle("satisfactionOptions","conversationSatisfaction");
+    if(step==="stay-reason")renderInterviewSingle("stayOptions","conversationStay");
     if(step==="change-interest")renderInterviewSingle("interestOptions","changeInterest");
-    if(step==="desired-work"){renderInterviewSingle("desiredOptions","desiredType");bindInterviewText("desiredDetailInput","desiredDetail");}
+    if(step==="desired-work")renderInterviewSingle("desiredOptions","desiredType");
     if(step==="financial-tradeoff")document.getElementById("firstCareerTradeoffs").innerHTML=(cloudCatalog ? cloudCatalog.careerTradeoffs : C.careerTradeoffs).map(([title,gain,cost])=>`<article class="comparison-card"><h3>${escape(title)}</h3><p class="gain"><strong>可能得到：</strong>${escape(gain)}</p><p class="cost"><strong>需要付出：</strong>${escape(cost)}</p></article>`).join("");
     if(step==="industry"){document.getElementById("industryGroups").innerHTML=C.industryGroups.map(g=>`<article class="story-card"><h3>${g.title}</h3><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></article>`).join("")}
     if(step==="ava-method")document.getElementById("methodCards").innerHTML=C.avaMethods.map(x=>`<article class="method-card"><h3>${x.title}</h3><p>${x.text}</p><a href="${x.url}" target="_blank" rel="noopener">開啟獨立 AVA Module ↗</a></article>`).join("");
@@ -161,30 +174,22 @@
     });
   }
   function renderWhyThree(){
-    state.reasons ||= {};
     const box=document.getElementById("whyThreeFields");
-    box.innerHTML=state.ideal.map((v,i)=>`<div class="interview-question"><h3>Top ${i+1} · ${escape(v)}</h3><label for="reasonInput${i}">點解你會揀呢一項？</label><textarea id="reasonInput${i}" data-reason-index="${i}" rows="3" maxlength="600" placeholder="可以喺面談時再補充"></textarea></div>`).join("");
-    box.querySelectorAll("[data-reason-index]").forEach(el=>{const v=state.ideal[Number(el.dataset.reasonIndex)];el.value=state.reasons[v]||"";el.oninput=()=>{state.reasons[v]=el.value;save()};});
-  }
-  function renderSatisfaction(){
-    state.satisfaction ||= {};
-    const box=document.getElementById("satisfactionFields");
-    const options=[["yes","能夠滿足"],["partial","部分滿足"],["no","未能滿足"],["unsure","未確定"]];
-    box.innerHTML=state.ideal.map((v,i)=>`<fieldset class="interview-question"><legend>Top ${i+1} · ${escape(v)}</legend><p>${escape(state.reasons?.[v]||"你可以根據實際工作情況選擇。")}</p><div class="satisfaction-options">${options.map(([id,label])=>`<label><input type="radio" name="satisfaction${i}" value="${id}" data-satisfaction-index="${i}" ${state.satisfaction[v]===id?"checked":""}><span>${label}</span></label>`).join("")}</div></fieldset>`).join("");
-    const next=document.querySelector('[data-step="satisfaction"] [data-next]');
-    const validate=()=>{next.disabled=state.ideal.some(v=>!state.satisfaction[v])};
-    box.querySelectorAll("[data-satisfaction-index]").forEach(el=>el.onchange=()=>{state.satisfaction[state.ideal[Number(el.dataset.satisfactionIndex)]]=el.value;validate();save()});
-    validate();
-  }
-  function bindInterviewText(id,key){
-    const el=document.getElementById(id);el.value=state[key]||"";el.oninput=()=>{state[key]=el.value;save()};
+    const choices=["生活需要","個人發展","長遠目標","其他"];
+    state.conversationReasons ||= {};
+    box.innerHTML=state.ideal.map((value,index)=>`<div class="interview-question"><h3>Top ${index+1} · ${escape(value)}</h3><div class="satisfaction-options" data-value-index="${index}">${optionButtons(choices,[state.conversationReasons[value]])}</div></div>`).join("");
+    box.querySelectorAll("[data-value-index] .option").forEach(button=>button.onclick=()=>{
+      const value=state.ideal[Number(button.parentElement.dataset.valueIndex)];
+      state.conversationReasons[value]=button.dataset.value;
+      renderWhyThree();save();
+    });
   }
   function renderInterviewSingle(id,key){
     const box=document.getElementById(id);
     box.querySelectorAll("[data-value]").forEach(button=>{const selected=state[key]===button.dataset.value;button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected));button.onclick=()=>{state[key]=button.dataset.value;renderInterviewSingle(id,key);save()};});
     if(step==="change-interest")document.querySelector('[data-step="change-interest"] [data-next]').disabled=!state[key];
   }
-  function renderPaths(){document.getElementById("pathCards").innerHTML=Object.entries(C.paths).map(([id,p])=>`<article class="path-card${state.path===id?" active":""}"><h3>${p.title}</h3><p>${p.intro}</p><div class="two-sides"><div><strong>可能得到</strong><ul>${p.gets.map(x=>`<li>${x}</li>`).join("")}</ul></div><div><strong>需要交換</strong><ul>${p.costs.map(x=>`<li>${x}</li>`).join("")}</ul></div></div><button class="secondary-button full" data-path-switch="${id}">查看呢條 Path</button></article>`).join("");const panel=document.getElementById("availabilityPanel");panel.hidden=state.path==="fulltime";["hours","evening","weekend","constraint"].forEach(k=>{const el=document.getElementById(k+"Input");if(el){el.value=state.availability[k]||"";el.onchange=()=>{state.availability[k]=el.value;save()}}})}
+  function renderPaths(){document.getElementById("pathCards").innerHTML=Object.entries(C.paths).map(([id,p])=>`<article class="path-card${state.path===id?" active":""}"><h3>${p.title}</h3><p>${p.intro}</p><div class="two-sides"><div><strong>可能得到</strong><ul>${p.gets.map(x=>`<li>${x}</li>`).join("")}</ul></div><div><strong>需要交換</strong><ul>${p.costs.map(x=>`<li>${x}</li>`).join("")}</ul></div></div><button class="secondary-button full" data-path-switch="${id}">查看呢條 Path</button></article>`).join("")}
   function renderPackageGuide(){
     const box=document.getElementById("packageCards");
     box.innerHTML=Object.entries(C.packages).map(([id,p])=>{
@@ -201,11 +206,7 @@
   }
   function renderDiscoveryRecap(){
     const box=document.getElementById("discoveryRecap");
-    if(!box)return;
-    const labels={yes:"能夠滿足",partial:"部分滿足",no:"未能滿足",unsure:"未確定"};
-    const desire={employee:"受僱工作",professional:"專業顧問",business:"自主經營",flexible:"靈活工作",unsure:"未有特定方向"};
-    const interest={yes:"願意了解新機會",maybe:"想再了解",no:"暫時唔想轉變"};
-    box.innerHTML=`<div class="recap-column"><h3>你最重視嘅 Top 3</h3>${(state.ideal||[]).map((v,i)=>`<p><strong>Top ${i+1} · ${escape(v)}</strong><span class="recap-detail">${escape(state.reasons?.[v]||"未填寫原因")}</span></p>`).join("")}</div><div class="recap-column"><h3>現職實況與下一步</h3>${state.employment==="employed"?(state.ideal||[]).map(v=>`<p><strong>${escape(v)}</strong>：${escape(labels[state.satisfaction?.[v]]||"未選擇")}</p>`).join("")+`<p><strong>繼續做嘅原因：</strong>${escape(state.stayReason||"面談補充")}</p>`:"<p>目前未有主要工作／情況不同</p>"}<p><strong>轉變意願：</strong>${escape(interest[state.changeInterest]||"未選擇")}</p><p><strong>偏好工作：</strong>${escape(desire[state.desiredType]||"未選擇")}</p>${state.desiredDetail?`<p>${escape(state.desiredDetail)}</p>`:""}</div>`;
+    box.innerHTML=state.ideal.length ? `<div class="recap-column"><h3>你最重視嘅 Top 3</h3>${state.ideal.map((v,i)=>`<p><strong>Top ${i+1} · ${escape(v)}</strong></p>`).join("")}</div>` : "";
   }
   function renderIncomeInput(){const p=document.getElementById("packageInput");p.innerHTML=Object.keys(E.MB_OPTIONS).map(x=>`<option>${x}</option>`).join("");p.value=state.income.packageId;p.onchange=()=>{state.income.packageId=p.value;state.income.mbAmount=E.MB_OPTIONS[p.value][0];renderIncomeInput();save()};const mb=document.getElementById("mbInput");mb.innerHTML=E.MB_OPTIONS[p.value].map(x=>`<option value="${x}">${money(x)}</option>`).join("");mb.value=state.income.mbAmount;mb.onchange=()=>{state.income.mbAmount=Number(mb.value);requirements();save()};[["medInput","med"],["ciInput","ci"],["savInput","sav"]].forEach(([id,k])=>{const el=document.getElementById(id);el.value=state.income.years[0][k];el.oninput=()=>{state.income.years[0][k]=Number(el.value.replace(/\D/g,""))||0;requirements();save()}});[["continuousInput","continuousMdrt"],["excellentInput","excellentAgent"]].forEach(([id,k])=>{const el=document.getElementById(id);el.checked=state.income[k];el.onchange=()=>{state.income[k]=el.checked;save()}});const rows=document.getElementById("yearInputs");rows.innerHTML=state.income.years.map((y,i)=>`<tr><td>第 ${i+1} 年</td>${["med","ci","sav"].map(k=>`<td><input data-year="${i}" data-kind="${k}" inputmode="numeric" value="${y[k]||0}" aria-label="第 ${i+1} 年 ${k}"></td>`).join("")}</tr>`).join("");rows.querySelectorAll("input").forEach(el=>el.oninput=()=>{const y=Number(el.dataset.year),k=el.dataset.kind;state.income.years[y][k]=Number(el.value.replace(/\D/g,""))||0;if(y===0){document.getElementById(k==="med"?"medInput":k==="ci"?"ciInput":"savInput").value=state.income.years[y][k]}save()});requirements()}
   function requirements(){const p=state.income.packageId,mb=state.income.mbAmount;document.getElementById("requirementSummary").innerHTML=`<strong>${p} 形成條件</strong><br>${C.packages[p].matching}<br>目前所選 MB：${money(mb)}。<br><small>入職資格：${C.packages[p].qualification}</small>`}

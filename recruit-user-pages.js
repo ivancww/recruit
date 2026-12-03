@@ -56,7 +56,7 @@
    });
    for(const p of custom){
     let el=Array.from(shell.querySelectorAll(".recruit-user-created-page")).find(x=>x.dataset.step===p.id);
-    if(!el){el=createSection(p);shell.appendChild(el)}
+    if(!el){el=createSection(p);shell.insertBefore(el,doc.getElementById("journeyPhase"))}
     const title=el.querySelector(".recruit-custom-title");
     const body=el.querySelector(".recruit-custom-body");
     if(doc.activeElement!==title||!isEditing()||isPreview())title.textContent=p.title;

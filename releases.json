@@ -1,8 +1,19 @@
 {
   "appId": "recruit",
   "schema": "ava-independent-release-v1",
-  "currentVersion": "v2.1.4",
+  "currentVersion": "v2.1.5",
   "releases": [
+    {
+      "id": "recruit-v2.1.5-20261203",
+      "version": "v2.1.5",
+      "publishedAt": "2026-12-03",
+      "published": true,
+      "title": "自然對話及快速導覽",
+      "changes": [
+        "以簡單選項引導職業對話，保留原有候選人資料。",
+        "返回 AVA 移至右上角，三個流程入口移至底部。"
+      ]
+    },
     {
       "id": "recruit-v2.1.4-20261123",
       "version": "v2.1.4",

@@ -64,10 +64,8 @@ test("career discovery uses exactly ten values, Top 3 reasons and fit assessment
   const steps=Array.from(stepList.matchAll(/"([^"]+)"/g),m=>m[1]);
   const required=["ideal","why-three","employment","satisfaction","stay-reason","desired-work","change-interest","financial-work","financial-tradeoff","discovery-recap"];
   for(let i=1;i<required.length;i++)assert.ok(steps.indexOf(required[i-1])<steps.indexOf(required[i]));
-  assert.match(app,/state\.reasons\[v\]/);
-  assert.match(app,/state\.satisfaction\[v\]/);
+  assert.match(app,/state\.conversationReasons\[value\]/);
   assert.match(app,/function renderWhyThree\(/);
-  assert.match(app,/function renderSatisfaction\(/);
   assert.match(app,/function renderInterviewSingle\(/);
   assert.match(app,/function renderDiscoveryRecap\(/);
   assert.match(app,/點解你依然選擇做呢份工/);
