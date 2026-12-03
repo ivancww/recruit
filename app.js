@@ -12,12 +12,13 @@
   let cloudCatalog = null;
   let cloudStatus = "pending";
   const KEYS = { sessions: "ava:recruit:sessions:v2", active: "ava:recruit:active-session:v2", settings: "ava:recruit:user-settings:v2", admin: "ava:recruit:admin-preview:v2" };
-  const steps = ["welcome","ideal","why-three","employment","satisfaction","stay-reason","desired-work","change-interest","financial-work","financial-tradeoff","discovery-recap","industry-prospects","industry","ava-method","career-ladder","career-tradeoff","path-choice","paths","income-intro","package-guide","income-input","income-result","career-compare","reflection","complete"];
+  const steps = ["welcome","ideal","rank","why-three","employment","satisfaction","stay-reason","desired-work","change-interest","financial-work","financial-tradeoff","discovery-recap","industry-prospects","industry","ava-method","career-ladder","career-tradeoff","path-choice","paths","income-intro","package-guide","income-input","income-result","career-compare","reflection","complete"];
   const pages = {
     welcome:`<div class="hero-card"><span class="eyebrow">CAREER DISCOVERY</span><h1>先了解你想要嘅工作，<br>再了解保險業。</h1><p>呢個流程唔係要證明你適合。可能適合，亦可能唔適合；重點係將工作內容、可能得到嘅嘢同需要承擔嘅代價一齊看清楚。</p><div class="hero-actions"><button class="primary-button" data-next>開始探索</button><button class="secondary-button" id="resumeButton" hidden>繼續上次進度</button></div></div>`,
-    ideal:q("01 · 我的理想工作","如果唔考慮工種，你理想中一份工作最重要係啲乜？","先揀最重要 3 項。選項只係幫你表達自己，冇標準答案。",`<div class="option-grid" id="idealOptions"></div><div class="selection-status" id="idealStatus">已選 0／3</div>`,true,"講下點解重要"),
+    ideal:q("01 · 我的理想工作","如果唔考慮工種，你理想中一份工作最重要係啲乜？","先揀最重要 3 項。選項只係幫你表達自己，冇標準答案。",`<div class="option-grid" id="idealOptions"></div><div class="selection-status" id="idealStatus">已選 0/3</div>`,true,"排列 Top 3"),
+    rank:q("01 · 我的理想工作","排列 Top 3","用上下箭嘴排列你揀嘅三項，將最重要嘅放喺第一位。",`<div class="rank-list" id="rankValues"></div>`,false,"繼續"),
     employment:q("02 · 現時工作","你而家有冇一份主要工作？","",`<div class="single-options" id="employmentOptions"><button class="choice-card" data-value="employed">有，目前有主要工作</button><button class="choice-card" data-value="not-employed">暫時冇／情況不同</button></div>`,true,"繼續"),
-    "why-three":q("01 · 最重要嘅三點","點解你揀呢三樣？","逐項講吓原因，等我哋真正了解對你嚟講有乜意義。",`<div id="whyThreeFields" class="interview-questions"></div>`,false,"了解現職情況",true),
+    "why-three":q("01 · 最重要嘅三點","點解呢 3 點對你咁重要？","試下講下原因，了解你重視乜，比單純揀選項更重要。",`<div id="whyThreeFields" class="interview-questions"></div>`,false,"了解現職情況",true),
     satisfaction:q("02 · 現時工作","而家份工，能唔能夠滿足你呢三個要求？","逐項睇吓現況，唔係為你評分。",`<div id="satisfactionFields" class="interview-questions"></div>`,false,"點解仍然做呢份工？",true),
     "stay-reason":q("02 · 現時工作","點解你依然選擇做呢份工？","即使未能完全滿足，可能都有其他值得保留嘅原因。",`<label class="interview-label" for="stayReasonInput">主要原因（可留空，面談討論）</label><textarea id="stayReasonInput" rows="4" maxlength="800" placeholder="例如收入穩定、家庭責任、同事、暫時未有其他機會……"></textarea>`,false,"探索改變意願",true),
     "change-interest":q("03 · 轉變意願","如果有工作更接近呢三點，你會唔會想了解？","唔需要即刻決定轉工，冇標準答案。",`<div class="single-options" id="interestOptions"><button class="choice-card" data-value="yes">想，願意了解新機會</button><button class="choice-card" data-value="maybe">未決定，想了解多啲</button><button class="choice-card" data-value="no">暫時唔想轉變</button></div>`,true,"了解理財策劃工作"),
@@ -26,7 +27,7 @@
     "financial-tradeoff":q("04 · 理財工作嘅取捨","可能得到啲乜？又需要付出啲乜？","同樣用「得到 × 代價」去了解理財工作，不預設你一定適合。",`<div id="firstCareerTradeoffs" class="comparison-grid"></div><p class="disclaimer">你可以選擇繼續了解，亦可以維持現況，唔需要作招聘承諾。</p>`,false,"整理探索結果",true),
     "discovery-recap":q("第一階段 · 職業探索","先整理你想要嘅工作，再了解另一個選擇","你所重視嘅價值，會係接落嚟判斷理財策劃工作係咪適合自己嘅參考，而唔係由 App 幫你評分。",`<div class="discovery-journey" aria-label="職業探索流程"><div class="discovery-node">理想工作<span>選出你最重視嘅三項</span></div><div class="discovery-node">現時工作<span>你已經擁有啲乜</span></div><div class="discovery-node">取捨分析<span>得到同代價一齊睇</span></div></div><div id="discoveryRecap" class="discovery-recap"></div><p class="disclaimer">以上係你自己嘅探索答案，冇自動配對結論。下一階段只係了解行業前景、職級及工作模式，唔代表轉工決定。</p>`,false,"了解理財策劃行業前景",true),
     "industry-prospects":q("第二階段 · 行業前景","理財策劃，點解有長期發展空間？","由客戶人生需要、專業角色同事業累積角度理解行業；以下係工作模式分析，唔係市場增長或收入保證。",`<div class="prospect-grid"><article class="prospect-card"><span class="step-label">01 · NEEDS</span><h3>人生不同階段，都有唔同需要</h3><p>由個人保障、家庭、教育、醫療，到退休同企業風險，需求會隨人生階段改變。</p></article><article class="prospect-card"><span class="step-label">02 · SERVICE</span><h3>一次投保以外，仲有持續服務</h3><p>保障檢視、情況改變、索償支援同退休規劃，帶來持續與客戶溝通嘅工作機會。</p></article><article class="prospect-card"><span class="step-label">03 · SKILLS</span><h3>專業能力可以逐步累積</h3><p>產品理解、風險分析、客戶溝通、轉介服務與團隊合作，都需要時間建立。</p></article></div><div class="prospect-caution"><strong>發展空間 ≠ 保證成功</strong><p>客戶開拓、合規、持續學習、收入波動及個人投入，都係必須一併了解嘅現實。</p></div>`,false,"了解實際理財業務",true),
-    industry:q("04 · 真正了解保險業","保險工作，實際服務緊邊啲需要？","工作唔只係介紹一種產品，而係理解個人、家庭、生活及企業面對嘅不同風險。個別產品／服務能否正式提供，仍以公司最新制度及 Admin 核實內容為準。",`<div class="story-grid" id="industryGroups"></div><h3>人生同需要會一路改變</h3><div class="journey" id="lifeJourney"></div><p class="callout">有保單 ≠ 所有需要都已經處理好。專業工作係了解現況 → Review → 分析 → 發現需要 → 呈現差距，再由客戶自己決定。</p>`,false,"睇 AVA 工作方法",true),
+    industry:q("04 · 真正了解保險業","保險工作，實際會接觸咩業務？","保險工作唔只係介紹一種產品，而係了解唔同客戶喺個人、家庭、生活同公司方面嘅保障需要。",`<div class="story-grid" id="industryGroups"></div><p class="scope-note">可提供嘅服務視乎牌照、資格及公司最新規定。</p>`,false,"睇 AVA 工作方法",true),
     "ava-method":q("04 · AVA 方法","將複雜問題，變成客戶容易理解嘅一步一步","AVA 唔只係 Apps；佢係由現況、目標、數字差距到自主決定嘅工作方法。",`<div class="method-grid" id="methodCards"></div>`,false,"了解職業發展路線",true),
     "career-ladder":q("第二階段 · 職級及發展","由學習專業，到個人業務，再到管理發展","先理解工作發展嘅方向，避免用未核實嘅職級名稱、晉升年期或收入承諾。",`<div class="career-ladder" id="careerLadder"><div class="ladder-step"><div class="ladder-index">01</div><div><h3>新人入門 · New Agent</h3><p>完成適用培訓及資格要求，學習產品、服務流程、客戶溝通與業務紀律。</p></div></div><div class="ladder-step"><div class="ladder-index">02</div><div><h3>個人業務發展</h3><p>建立客戶基礎、持續跟進、保障檢視、累積轉介及個人專業能力。</p></div></div><div class="ladder-step"><div class="ladder-index">03</div><div><h3>管理方向 · AUM／團隊發展</h3><p>有意向並符合公司正式要求，可進一步了解團隊、招聘、培訓與管理責任。</p></div></div></div><p class="disclaimer">以上為職涯里程碑，唔代表完整 AIA 官方職級階梯。AUM 以外嘅正式職級、晉升條件、年資及待遇，必須待官方資料核實後先展示。</p>`,false,"比較行業機會同挑戰",true),
     "career-tradeoff":q("05 · 得到 × 代價","保險事業都要用同一把尺去看","唔只講可能得到嘅嘢，亦同時睇背後需要承擔嘅要求。",`<div class="comparison-grid" id="careerTradeoffs"></div>`,false,"睇如何開始",true),
@@ -42,7 +43,7 @@
   };
   function q(label,title,support,body,disabled,next,wide,back="返回"){return `<div class="page-control"><button class="secondary-button" data-back>← ${back}</button><span class="page-count" aria-label="當前步驟"></span></div><div class="question-card${wide?" wide":""}"><span class="step-label">${label}</span><h2>${title}</h2>${support?`<p>${support}</p>`:""}${body}</div><div class="flow-actions flow-actions--below"><button class="primary-button" data-next ${disabled?"disabled":""}>${next}</button></div>`}
   const shell=document.getElementById("flowShell"); shell.innerHTML=`<div id="journeyPhase" class="journey-phase" aria-label="招聘探索階段"></div>`+steps.map(s=>`<section class="flow-page" data-step="${s}">${pages[s]}</section>`).join("");
-  let sessions=read(KEYS.sessions,[]), activeId=localStorage.getItem(KEYS.active), mode="recruiter", step="welcome", rankPick=null, result=null;
+  let sessions=read(KEYS.sessions,[]), activeId=localStorage.getItem(KEYS.active), mode="recruiter", step="welcome", result=null;
   let state=fresh();
   let userEditor=null;
   function fresh(){return {id:`candidate-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name:"Candidate",updatedAt:new Date().toISOString(),step:"welcome",ideal:[],employment:"",current:[],reasons:{},satisfaction:{},stayReason:"",changeInterest:"",desiredType:"",desiredDetail:"",path:"",availability:{},income:{packageId:"PA18",mbAmount:10000,years:Array.from({length:7},()=>({med:0,ci:0,sav:0})),continuousMdrt:false,excellentAgent:false},salary:{monthly:0,growth:0,bonus:0},reflection:[]}}
@@ -51,9 +52,11 @@
   function escape(s){const d=document.createElement("div");d.textContent=String(s??"");return d.innerHTML}
   function money(n){return "$"+Math.round(Number(n)||0).toLocaleString("en-US")}
   function flowSteps(){return userEditor?userEditor.sequence():steps;}
-  function go(target){
+  function go(target, persist=true){
     const flow=flowSteps();
     if(!flow.includes(target))return;
+    state.ideal = [...new Set((state.ideal || []).filter(value => C.idealValues.includes(value)))].slice(0,3);
+    if (["rank","why-three"].includes(target) && state.ideal.length !== 3) target="ideal";
     step=target;
     const at=flow.indexOf(step);
     const anchor=steps.includes(step)?step:flow.slice(0,at).reverse().find(x=>steps.includes(x))||"welcome";
@@ -65,10 +68,11 @@
     document.querySelectorAll(".flow-page").forEach(p=>p.classList.toggle("active",p.dataset.step===step));
     document.querySelectorAll(`[data-step="${step}"] .page-count`).forEach(el=>{el.textContent=`${at} / ${flow.length-2}`});
     document.getElementById("progressFill").style.width=`${Math.max(0,at)/(flow.length-2)*100}%`;
-    render();if(userEditor)userEditor.afterRender();save();window.scrollTo({top:0,behavior:"smooth"});
+    render();if(userEditor)userEditor.afterRender();if(persist)save();window.scrollTo({top:0,behavior:"smooth"});
   }
   function next(){
     const flow=flowSteps(),i=flow.indexOf(step);
+    if(step==="ideal" && state.ideal.length!==3)return;
     if(step==="employment"&&state.employment!=="employed"){go("desired-work");return}
     if(step==="income-input")compute();
     go(flow[Math.min(i+1,flow.length-1)]);
@@ -80,16 +84,17 @@
   }
   function optionButtons(items,selected){return items.map(x=>`<button class="option${selected.includes(x)?" selected":""}" data-value="${escape(x)}" aria-pressed="${selected.includes(x)}">${escape(x)}</button>`).join("")}
   function render(){
-    if(step==="welcome"){const b=document.getElementById("resumeButton");b.hidden=!activeId;b.onclick=()=>{const s=sessions.find(x=>x.id===activeId);if(s){state=s;go(s.step==="complete"?"reflection":s.step)}}}
+    if(step==="welcome"){const b=document.getElementById("resumeButton");b.hidden=!activeId;b.onclick=()=>{const s=sessions.find(x=>x.id===activeId);if(s){state=s;result=null;go(s.step==="complete"?"reflection":s.step)}}}
     if(step==="ideal")renderMulti("idealOptions",cloudCatalog ? cloudCatalog.idealValues : C.idealValues,state.ideal,"idealStatus");
     if(step==="employment")renderSingle("employmentOptions",state.employment);
+    if(step==="rank")renderRanking();
     if(step==="why-three")renderWhyThree();
     if(step==="satisfaction")renderSatisfaction();
     if(step==="stay-reason")bindInterviewText("stayReasonInput","stayReason");
     if(step==="change-interest")renderInterviewSingle("interestOptions","changeInterest");
     if(step==="desired-work"){renderInterviewSingle("desiredOptions","desiredType");bindInterviewText("desiredDetailInput","desiredDetail");}
     if(step==="financial-tradeoff")document.getElementById("firstCareerTradeoffs").innerHTML=(cloudCatalog ? cloudCatalog.careerTradeoffs : C.careerTradeoffs).map(([title,gain,cost])=>`<article class="comparison-card"><h3>${escape(title)}</h3><p class="gain"><strong>可能得到：</strong>${escape(gain)}</p><p class="cost"><strong>需要付出：</strong>${escape(cost)}</p></article>`).join("");
-    if(step==="industry"){document.getElementById("industryGroups").innerHTML=C.industryGroups.map(g=>`<article class="story-card"><h3>${g.title}</h3><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></article>`).join("");document.getElementById("lifeJourney").innerHTML=C.lifeJourney.map(x=>`<span>${x}</span>`).join("")}
+    if(step==="industry"){document.getElementById("industryGroups").innerHTML=C.industryGroups.map(g=>`<article class="story-card"><h3>${g.title}</h3><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></article>`).join("")}
     if(step==="ava-method")document.getElementById("methodCards").innerHTML=C.avaMethods.map(x=>`<article class="method-card"><h3>${x.title}</h3><p>${x.text}</p><a href="${x.url}" target="_blank" rel="noopener">開啟獨立 AVA Module ↗</a></article>`).join("");
     if(step==="career-tradeoff")document.getElementById("careerTradeoffs").innerHTML=C.careerTradeoffs.map(x=>`<article class="comparison-card"><h3>${x[0]}</h3><p class="gain"><strong>可能得到：</strong><br>${x[1]}</p><p class="cost"><strong>需要承擔：</strong><br>${x[2]}</p></article>`).join("");
     if(step==="path-choice")renderSingle("pathOptions",state.path);
@@ -102,12 +107,38 @@
     if(step==="reflection")renderReflection();
     bindPage();
   }
-  function renderMulti(id,items,selected,statusId){const box=document.getElementById(id);box.innerHTML=optionButtons(items,selected);document.getElementById(statusId).textContent=`已選 ${selected.length}／3`;document.querySelector(`[data-step="${step}"] [data-next]`).disabled=selected.length!==3;box.querySelectorAll(".option").forEach(b=>b.onclick=()=>{const v=b.dataset.value,i=selected.indexOf(v);if(i>=0)selected.splice(i,1);else if(selected.length<3)selected.push(v);render();save()})}
+  function renderMulti(id,items,selected,statusId){const box=document.getElementById(id);box.innerHTML=optionButtons(items,selected);document.getElementById(statusId).textContent=`已選 ${selected.length}/3`;document.querySelector(`[data-step="${step}"] [data-next]`).disabled=selected.length!==3;box.querySelectorAll(".option").forEach(b=>b.onclick=()=>{const v=b.dataset.value,i=selected.indexOf(v);if(i>=0)selected.splice(i,1);else if(selected.length<3)selected.push(v);render();save()})}
   function renderSingle(id,value){const box=document.getElementById(id);box.querySelectorAll("[data-value]").forEach(b=>{b.classList.toggle("selected",b.dataset.value===value);b.setAttribute("aria-pressed",String(b.dataset.value===value));b.onclick=()=>{if(id==="employmentOptions")state.employment=b.dataset.value;else state.path=b.dataset.value;render();save()}});document.querySelector(`[data-step="${step}"] [data-next]`).disabled=!value}
+  function renderRanking(){
+    const list=document.getElementById("rankValues");
+    list.replaceChildren();
+    state.ideal.forEach((value,index)=>{
+      const row=document.createElement("div");
+      row.className="rank-item";
+      const label=document.createElement("strong");
+      label.textContent=`Top ${index+1} · ${value}`;
+      row.append(label);
+      for(const [delta,direction,arrow] of [[-1,"上移","↑"],[1,"下移","↓"]]){
+        const to=index+delta;
+        const button=document.createElement("button");
+        button.className="secondary-button";
+        button.textContent=arrow;
+        button.setAttribute("aria-label",direction+value);
+        button.disabled=to<0 || to>=state.ideal.length;
+        button.onclick=()=>{
+          [state.ideal[index],state.ideal[to]]=[state.ideal[to],value];
+          save();renderRanking();
+          list.children[to].querySelector("button:not(:disabled)").focus();
+        };
+        row.append(button);
+      }
+      list.append(row);
+    });
+  }
   function renderWhyThree(){
     state.reasons ||= {};
     const box=document.getElementById("whyThreeFields");
-    box.innerHTML=state.ideal.map((v,i)=>`<div class="interview-question"><h3>Top ${i+1} · ${escape(v)}</h3><label for="reasonInput${i}">點解呢點對你最重要？</label><textarea id="reasonInput${i}" data-reason-index="${i}" rows="3" maxlength="600" placeholder="可以喺面談時再補充"></textarea></div>`).join("");
+    box.innerHTML=state.ideal.map((v,i)=>`<div class="interview-question"><h3>Top ${i+1} · ${escape(v)}</h3><label for="reasonInput${i}">點解你會揀呢一項？</label><textarea id="reasonInput${i}" data-reason-index="${i}" rows="3" maxlength="600" placeholder="可以喺面談時再補充"></textarea></div>`).join("");
     box.querySelectorAll("[data-reason-index]").forEach(el=>{const v=state.ideal[Number(el.dataset.reasonIndex)];el.value=state.reasons[v]||"";el.oninput=()=>{state.reasons[v]=el.value;save()};});
   }
   function renderSatisfaction(){
@@ -157,17 +188,40 @@
   function renderIncomeResult(){if(!result)compute();const y=result.yearly[1],renew=y.rc+y.renewalBonus;document.getElementById("incomeSummary").innerHTML=[["第 1 年模擬總收入",y.total],["個人業務 FYC",y.fyc],["適用津貼 MB",y.mb],["獎勵及續保",y.yeb+y.mdrt+renew]].map(x=>`<article class="summary-card"><span>${x[0]}</span><strong>${money(x[1])}</strong></article>`).join("");document.getElementById("incomeBreakdown").innerHTML=`<h3>收入組成（第 1 年）</h3><div class="breakdown-grid">${[["FYC 佣金",y.fyc],["MB 津貼",y.mb],["YEB 獎金",y.yeb],["MDRT 獎勵",y.mdrt],["續期佣金",y.rc],["續期獎金",y.renewalBonus]].map(([name,amount])=>`<div class="breakdown-item"><span>${name}</span><strong>${money(amount)}</strong></div>`).join("")}</div><p class="disclaimer">FYC 權重：醫療 25%／危疾 50%／儲蓄 25%。以上係現有引擎模擬，並非實際可獲批佣金、獎勵或津貼。</p>`;const inputs=state.income.years[0];document.getElementById("incomeRequirements").innerHTML=`<strong>形成呢個結果嘅輸入及條件</strong><br>醫療 ${money(inputs.med)} ／ 危疾 ${money(inputs.ci)} ／ 儲蓄 ${money(inputs.sav)}；按正式權重形成 FYC ${money(y.fyc)}。${C.packages[state.income.packageId].matching}`;const max=Math.max(...result.yearly.slice(1).map(x=>x.total),1);document.getElementById("incomeChart").innerHTML=result.yearly.slice(1).map((x,i)=>`<div class="bar-wrap"><small>${money(x.total)}</small><div class="bar" style="height:${x.total/max*170}px"></div><span>Y${i+1}</span></div>`).join("");document.getElementById("incomeTable").innerHTML=result.yearly.slice(1).map((x,i)=>`<tr><td>第 ${i+1} 年</td>${[x.fyc,x.mb,x.yeb,x.mdrt,x.rc+x.renewalBonus,x.total,x.cumulative].map(n=>`<td>${money(n)}</td>`).join("")}</tr>`).join("");document.getElementById("longViewButton").onclick=()=>document.getElementById("longView").hidden=!document.getElementById("longView").hidden}
   function renderCareer(){if(!result)compute();const salary=state.salary.monthly||0,g=state.salary.growth/100,b=state.salary.bonus;const employed=n=>salary*Math.pow(1+g,n-1)*(12+b);document.getElementById("careerComparison").innerHTML=`<article class="career-column"><h3>目前工作</h3><p><strong>Today</strong><br>${salary?money(employed(1))+"／年":"可輸入目前月薪"}</p><p><strong>2 Years</strong><br>${salary?money(employed(2))+"／年":"按現職制度發展"}</p><p><strong>5 Years</strong><br>${salary?money(employed(5))+"／年":"按現職制度發展"}</p><small>較穩定收入結構；時間、晉升及福利受僱傭制度影響。</small></article><article class="career-column"><h3>Flexible Path</h3><p><strong>探索</strong><br>保留主要收入來源</p><p><strong>建立基礎</strong><br>學習、客戶服務與活動並行</p><p><strong>評估點</strong><br>維持／增加投入／全職／停止</p><small>投入較少、速度可能較慢，需要同時管理兩邊時間。</small></article><article class="career-column"><h3>Full-time Path</h3><p><strong>New Agent</strong><br>集中建立專業與客戶基礎</p><p><strong>個人業務</strong><br>發展穩定活動及服務</p><p><strong>Management</strong><br>符合正式要求後可探索 AUM／團隊發展</p><small>第 1 年模擬：${money(result.yearly[1].total)}；收入會波動，並非保證。</small></article>`;[["salaryInput","monthly"],["growthInput","growth"],["bonusInput","bonus"]].forEach(([id,k])=>{const el=document.getElementById(id);el.value=state.salary[k]||0;el.oninput=()=>{state.salary[k]=Number(el.value)||0;renderCareer();save()}})}
   function renderReflection(){document.getElementById("idealRecap").innerHTML=state.ideal.map((x,i)=>`<div class="rank-item"><span class="rank-number">Top ${i+1}</span><strong>${escape(x)}</strong></div>`).join("");document.getElementById("reflectionFrame").innerHTML=`<div><strong>目前工作</strong><p>以你現時得到嘅價值、制度與相應 Trade-off 作判斷。</p></div><div><strong>Flexible Path</strong><p>保留主要收入來源，透過探索期實際驗證。</p></div><div><strong>Full-time Path</strong><p>集中投入，同時承擔收入波動及轉職壓力。</p></div>`;document.getElementById("reflectionOptions").innerHTML=optionButtons(C.reflectionOptions,state.reflection);document.querySelectorAll("#reflectionOptions .option").forEach(b=>b.onclick=()=>{const i=state.reflection.indexOf(b.dataset.value);i>=0?state.reflection.splice(i,1):state.reflection.push(b.dataset.value);renderReflection();save()})}
-  function bindPage(){document.querySelectorAll(`[data-step="${step}"] [data-next]`).forEach(b=>b.onclick=next);document.querySelectorAll(`[data-step="${step}"] [data-back]`).forEach(b=>b.onclick=back);document.querySelectorAll(".reveal-card button").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("revealed"));document.querySelectorAll("[data-rank]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.rank);if(rankPick===null)rankPick=i;else{[state.ideal[rankPick],state.ideal[i]]=[state.ideal[i],state.ideal[rankPick]];rankPick=null;save()}render()});document.querySelectorAll("[data-path-switch]").forEach(b=>b.onclick=()=>{state.path=b.dataset.pathSwitch;renderPaths();save()});const review=document.getElementById("reviewButton");if(review)review.onclick=()=>go("reflection");const newer=document.getElementById("newSessionButton");if(newer)newer.onclick=newSession}
+  function bindPage(){document.querySelectorAll(`[data-step="${step}"] [data-next]`).forEach(b=>b.onclick=next);document.querySelectorAll(`[data-step="${step}"] [data-back]`).forEach(b=>b.onclick=back);document.querySelectorAll(".reveal-card button").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("revealed"));document.querySelectorAll("[data-path-switch]").forEach(b=>b.onclick=()=>{state.path=b.dataset.pathSwitch;renderPaths();save()});const review=document.getElementById("reviewButton");if(review)review.onclick=()=>go("reflection");const newer=document.getElementById("newSessionButton");if(newer)newer.onclick=newSession}
   function openDrawer(id){document.getElementById("drawerBackdrop").hidden=false;document.getElementById(id).classList.add("open");document.getElementById(id).setAttribute("aria-hidden","false");if(id==="sessionDrawer")renderSessions()}
   function closeDrawers(){document.getElementById("drawerBackdrop").hidden=true;document.querySelectorAll(".drawer").forEach(x=>{x.classList.remove("open");x.setAttribute("aria-hidden","true")})}
-  function renderSessions(){const box=document.getElementById("sessionList");box.innerHTML=sessions.map(s=>`<article class="session-card"><strong>${escape(s.name||"Candidate")}</strong><small>${new Date(s.updatedAt).toLocaleString("zh-HK")} · ${escape(s.step)}</small><div class="session-actions"><button data-load="${s.id}">繼續</button><button data-rename="${s.id}">改名</button><button data-delete="${s.id}">刪除</button></div></article>`).join("")||"<p>未有已保存 Session。</p>";box.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{state=sessions.find(s=>s.id===b.dataset.load);activeId=state.id;closeDrawers();go(state.step)});box.querySelectorAll("[data-rename]").forEach(b=>b.onclick=()=>{const s=sessions.find(x=>x.id===b.dataset.rename),n=prompt("Session 名稱",s.name);if(n){s.name=n.trim().slice(0,50)||s.name;save();renderSessions()}});box.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{if(confirm("刪除呢個本機 Session？")){sessions=sessions.filter(s=>s.id!==b.dataset.delete);localStorage.setItem(KEYS.sessions,JSON.stringify(sessions));renderSessions()}})}
+  function renderSessions(){const box=document.getElementById("sessionList");box.innerHTML=sessions.map(s=>`<article class="session-card"><strong>${escape(s.name||"Candidate")}</strong><small>${new Date(s.updatedAt).toLocaleString("zh-HK")} · ${escape(s.step)}</small><div class="session-actions"><button data-load="${s.id}">繼續</button><button data-rename="${s.id}">改名</button><button data-delete="${s.id}">刪除</button></div></article>`).join("")||"<p>未有已保存 Session。</p>";box.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{state=sessions.find(s=>s.id===b.dataset.load);activeId=state.id;result=null;closeDrawers();go(state.step)});box.querySelectorAll("[data-rename]").forEach(b=>b.onclick=()=>{const s=sessions.find(x=>x.id===b.dataset.rename),n=prompt("Session 名稱",s.name);if(n){s.name=n.trim().slice(0,50)||s.name;localStorage.setItem(KEYS.sessions,JSON.stringify(sessions));renderSessions()}});box.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{if(confirm("刪除呢個本機 Session？")){sessions=sessions.filter(s=>s.id!==b.dataset.delete);localStorage.setItem(KEYS.sessions,JSON.stringify(sessions));renderSessions()}})}
   function newSession(){state=fresh();result=null;activeId=state.id;save();closeDrawers();go("welcome")}
   function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
   document.getElementById("modeButton").onclick=()=>{mode=mode==="recruiter"?"candidate":"recruiter";document.getElementById("modeButton").textContent=mode==="recruiter"?"Recruiter Mode":"Candidate Mode";toast(mode==="recruiter"?"適合 iPad 面對面逐步講解":"內容改以自行探索方式顯示")};document.getElementById("sessionsButton").onclick=()=>openDrawer("sessionDrawer");document.getElementById("settingsButton").onclick=()=>openDrawer("settingsDrawer");document.getElementById("drawerBackdrop").onclick=closeDrawers;document.querySelectorAll(".drawer-close").forEach(b=>b.onclick=closeDrawers);document.getElementById("addSessionButton").onclick=newSession;
   document.querySelectorAll("[data-settings-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-settings-tab]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("userSettings").hidden=b.dataset.settingsTab!=="user";document.getElementById("adminSettings").hidden=b.dataset.settingsTab!=="admin"});
-  const userSettings=read(KEYS.settings,{themeName:C.theme.name,defaultMode:"recruiter"});document.getElementById("brandName").textContent=userSettings.themeName;document.getElementById("themeNameInput").value=userSettings.themeName;document.getElementById("defaultModeInput").value=userSettings.defaultMode;mode=userSettings.defaultMode;document.getElementById("modeButton").textContent=mode==="recruiter"?"Recruiter Mode":"Candidate Mode";document.getElementById("versionText").textContent=C.version;document.getElementById("headerVersion").textContent=C.version;
+  const userSettings=read(KEYS.settings,{themeName:C.theme.name,defaultMode:"recruiter"});document.getElementById("brandName").textContent=isFrontstage?C.theme.name:userSettings.themeName;document.getElementById("themeNameInput").value=userSettings.themeName;document.getElementById("defaultModeInput").value=userSettings.defaultMode;mode=userSettings.defaultMode;document.getElementById("modeButton").textContent=mode==="recruiter"?"Recruiter Mode":"Candidate Mode";document.getElementById("versionText").textContent=C.version;document.getElementById("headerVersion").textContent=C.version;
   document.getElementById("saveUserSettings").onclick=()=>{const x={themeName:document.getElementById("themeNameInput").value.trim()||C.theme.name,defaultMode:document.getElementById("defaultModeInput").value};localStorage.setItem(KEYS.settings,JSON.stringify(x));document.getElementById("brandName").textContent=x.themeName;toast("個人設定已保存")};document.getElementById("resetUserSettings").onclick=()=>{localStorage.removeItem(KEYS.settings);document.getElementById("brandName").textContent=C.theme.name;document.getElementById("themeNameInput").value=C.theme.name;toast("已恢復系統預設")};
-  document.getElementById("exportButton").onclick=()=>{const blob=new Blob([JSON.stringify({type:"ava-recruit-backup",version:C.version,sessions,userOverrides:userEditor?userEditor.getSaved():{}},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ava-recruit-backup.json";a.click();URL.revokeObjectURL(a.href)};document.getElementById("importInput").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.type!=="ava-recruit-backup"||!Array.isArray(d.sessions))throw Error();sessions=d.sessions;localStorage.setItem(KEYS.sessions,JSON.stringify(sessions));if(d.userOverrides&&window.RecruitUserEdit){const cleaned=window.RecruitUserEdit.normalise(d.userOverrides);localStorage.setItem(window.RecruitUserEdit.KEY,JSON.stringify(cleaned));}toast("本機備份已匯入");window.location.reload()}catch{toast("備份檔案格式不正確")}};r.readAsText(f)};
+  document.getElementById("exportButton").onclick=()=>{const blob=new Blob([JSON.stringify({type:"ava-recruit-backup",version:C.version,sessions,activeId,userOverrides:userEditor?userEditor.getSaved():{}},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ava-recruit-backup.json";a.click();URL.revokeObjectURL(a.href)};
+  document.getElementById("importInput").onchange=event=>{
+    const file=event.target.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const data=JSON.parse(reader.result);
+        if(data.type!=="ava-recruit-backup" || !Array.isArray(data.sessions))throw Error();
+        const restored=data.sessions.find(session=>session.id===data.activeId)
+          || data.sessions.find(session=>session.id===activeId) || data.sessions[0];
+        sessions=data.sessions;
+        localStorage.setItem(KEYS.sessions,JSON.stringify(sessions));
+        if(restored)localStorage.setItem(KEYS.active,restored.id);
+        else localStorage.removeItem(KEYS.active);
+        if(data.userOverrides && window.RecruitUserEdit){
+          const cleaned=window.RecruitUserEdit.normalise(data.userOverrides);
+          localStorage.setItem(window.RecruitUserEdit.KEY,JSON.stringify(cleaned));
+        }
+        toast("本機備份已匯入");window.location.reload();
+      }catch{toast("備份檔案格式不正確")}
+    };
+    reader.readAsText(file);
+  };
   // Never expose local-only password previews as AVA Studio authorization.
   // Official Admin is disabled until server-side ava-admin-session-v1 verification
   // is implemented and production tested. ?avaEntry=admin is not a credential.
@@ -183,7 +237,8 @@
       navigateStep:target=>go(target),baseSteps:steps
     });
   }
-  if(activeId){const found=sessions.find(s=>s.id===activeId);if(found)state=found}render();go("welcome");
+  if(!sessions.some(s=>s.id===activeId))activeId=null;
+  go("welcome",false);
   if(window.RecruitReleases){
     window.RecruitReleases.create({
       window,document,storage:localStorage,

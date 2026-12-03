@@ -6,13 +6,14 @@
     {
       "id": "recruit-v2.1.4-20261123",
       "version": "v2.1.4",
-      "publishedAt": "2026-11-23",
+      "publishedAt": "2026-12-03",
       "published": true,
       "title": "Front End 獨立 App 介面統一",
       "changes": [
         "Front End 不顯示設定、User Edit、候選人管理或模式切換按鈕。",
         "返回 AVA 按鈕移到主展示卡片上方、卡片之外，保留每頁上一步導航。",
-        "保留獨立 User Edit 入口、原有流程、Google Sheet 資料讀取及收入計算。"
+        "從十項工作價值揀三項、排列先後，逐項記錄原因；續看可還原進度。",
+        "保險業務簡化為個人／家庭、公司／企業及一般／生活保障三組。"
       ]
     },
     {

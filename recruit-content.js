@@ -18,9 +18,9 @@
       "其他": ["每個人珍惜現職的原因都可以不同。", "任何得到的價值，都值得一併理解維持它所需的投入和限制。"]
     }),
     industryGroups: Object.freeze([
-      { title: "個人與家庭保障", items: ["Medical", "Critical Illness", "Life", "Accident", "Saving", "Education", "Retirement"] },
-      { title: "一般保險／生活保障", items: ["Travel Insurance", "Home Insurance", "Motor Insurance", "Domestic Helper", "其他實際可處理的一般保險"] },
-      { title: "商業／企業需要", items: ["Office Insurance", "Employee Benefits", "Group Medical", "Employees’ Compensation／相關保障", "Commercial Property", "Liability"] }
+      { title: "個人／家庭保障", items: ["醫療", "危疾", "人壽", "意外", "儲蓄及退休"] },
+      { title: "公司／企業保障", items: ["僱員福利", "團體醫療", "辦公室及商業保險", "責任保險"] },
+      { title: "一般／生活保障", items: ["旅遊保險", "家居保險", "汽車保險"] }
     ]),
     lifeJourney: Object.freeze(["一個人", "工作", "建立家庭", "小朋友", "置業／資產", "旅遊／汽車／家居", "創業／公司", "僱員／企業保障", "退休"]),
     avaMethods: Object.freeze([
