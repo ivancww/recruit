@@ -48,7 +48,6 @@ test("guided flow reaches income result without console errors", async () => {
   await page.click('#pathOptions [data-value="flexible"]');
   await page.click('[data-step="path-choice"] [data-next]');
   await page.click('[data-step="paths"] [data-next]');
-  await page.click('[data-step="income-intro"] [data-next]');
   await page.click('[data-step="package-guide"] [data-next]');
   await page.fill("#medInput", "600000");
   await page.click('[data-step="income-input"] [data-next]');
@@ -590,4 +589,70 @@ for (const viewport of [
     assert.deepEqual(errors,[]);
     await page.close();
   });
+}
+
+for (const viewport of [
+ {name:"ipad-portrait",width:768,height:1024},
+ {name:"ipad-landscape",width:1024,height:768},
+ {name:"mobile",width:390,height:844},
+ {name:"desktop",width:1440,height:900}
+]) {
+ test(`Career path and income presentation at ${viewport.name}`,async()=>{
+  assert.ok(browserAvailable,"Chromium required");
+  const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},reducedMotion:"reduce"});
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  const dir=path.join(root,'ui-snapshots');fs.mkdirSync(dir,{recursive:true});
+  const capture=async name=>{await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:path.join(dir,`round2-${viewport.name}-${name}.png`),fullPage:true})};
+  await page.goto(baseUrl+'/index.html?avaEntry=frontend');
+  await page.locator('[data-jump="industry-prospects"]').click();
+  for(const name of ['industry-prospects','industry','ava-method','career-ladder','career-tradeoff'])await page.locator(`[data-step="${name}"] [data-next]`).click();
+  await capture('path-choice');
+  assert.equal(await page.locator('#pathOptions .choice-card').count(),3);
+  await page.locator('#pathOptions [data-value="fulltime"]').click();
+  await page.locator('[data-step="path-choice"] [data-next]').click();
+  assert.equal(await page.locator('#pathCards .path-card').count(),1);
+  assert.match(await page.locator('#pathCards').innerText(),/Full-time/);
+  await capture('path-single');
+  await page.locator('[data-step="paths"] [data-back]').click();
+  await page.locator('#pathOptions [data-value="unknown"]').click();
+  await page.locator('[data-step="path-choice"] [data-next]').click();
+  assert.equal(await page.locator('#pathCards .path-card').count(),2);
+  await capture('path-compare');
+  await page.locator('#pathCards [data-path-switch="flexible"]').click();
+  assert.equal(await page.locator('#pathCards .path-card').count(),1);
+  await page.locator('[data-step="paths"] [data-next]').click();
+  assert.equal(await page.locator('[data-step="package-guide"].active').count(),1);
+  assert.equal(await page.locator('#packageCards .package-card').count(),1);
+  await page.locator('[data-package="FP12"]').click();
+  assert.match(await page.locator('#packageCards .package-card h3').innerText(),/FP12/);
+  await capture('package');
+  await page.locator('[data-step="package-guide"] [data-next]').click();
+  assert.equal(await page.locator('#packageInput').inputValue(),'FP12');
+  for(const [id,value] of [['medInput','1234567'],['ciInput','234567'],['savInput','345678']]){
+   await page.locator('#'+id).fill(value);
+   assert.equal(await page.locator('#'+id).inputValue(),Number(value).toLocaleString('en-US'));
+  }
+  await capture('inputs');
+  await page.locator('[data-step="income-input"] [data-next]').click();
+  assert.equal(await page.locator('#incomeSummary .summary-card').count(),1);
+  assert.equal(await page.locator('#incomeBreakdown .breakdown-item').count(),6);
+  await capture('result');
+  await page.locator('#longViewButton').click();await page.locator('#longView details summary').click();
+  assert.equal(await page.locator('#incomeChart .stacked-bar').count(),7);
+  assert.equal(await page.locator('#incomeTable .renewal-value').count(),7);
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("ava:recruit:sessions:v2"))[0]);
+  const calculation=require("../recruit-engine.js").calculate(saved.income);
+  const rendered=await page.locator('#incomeTable tr').allTextContents();
+  for(let i=0;i<7;i++){
+   const row=calculation.yearly[i+1];
+   assert.ok(rendered[i].includes("$"+Math.round(row.total).toLocaleString("en-US")));
+   assert.ok(rendered[i].includes("$"+Math.round(row.rc+row.renewalBonus).toLocaleString("en-US")));
+  }
+  assert.equal(await page.locator('#incomeChart .segment-renewal').count(),7);
+  const totals=await page.locator('#incomeChart .stacked-bar').evaluateAll(nodes=>nodes.map(el=>[...el.children].reduce((sum,part)=>sum+parseFloat(part.style.height),0)));
+  for(const total of totals)assert.ok(total===0||Math.abs(total-100)<0.001);
+  await capture('chart');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
+  assert.deepEqual(errors,[]);await page.close();
+ });
 }

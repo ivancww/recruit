@@ -270,3 +270,19 @@
   [data-step="ava-method"] .method-grid,
   [data-step="career-tradeoff"] .comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+[data-step="paths"] .path-grid:has(.path-card:only-child){grid-template-columns:1fr}
+#packageCards.package-grid{display:block}
+.package-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.package-tab{min-height:48px;border:1px solid var(--ava-color-border);border-radius:12px;background:#fff;color:var(--ava-color-text);font-weight:700}
+.package-tab.selected{background:var(--ava-color-selected);border:2px solid var(--ava-color-primary);color:var(--ava-color-primary)}
+#incomeSummary{grid-template-columns:1fr}
+#incomeSummary .summary-card{background:#eaf1ff;border-color:#a9c2f4}
+#incomeSummary .summary-card strong{font-size:clamp(34px,5vw,52px)}
+.chart-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:13px;margin-top:18px}
+.chart-legend span{display:flex;align-items:center;gap:5px}
+.chart-legend i{width:12px;height:12px;border-radius:3px}
+.stacked-bar{display:flex;flex-direction:column-reverse;overflow:hidden;background:none}
+.bar-segment{width:100%;flex-shrink:0}
+.segment-fyc{background:#285aa7}.segment-mb{background:#50a5c2}.segment-yeb{background:#8c76bc}.segment-mdrt{background:#daae50}.segment-renewal{background:#c9475c}
+.renewal-value{font-size:1.04em;font-weight:800;color:#aa233d}
+.chart-legend span:last-child{font-weight:800;color:#aa233d}

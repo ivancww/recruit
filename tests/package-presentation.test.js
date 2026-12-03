@@ -13,7 +13,7 @@ test("package guide occurs before income simulator, with accessible selection", 
   assert.match(app, /function renderPackageGuide\(/);
   assert.match(app, /aria-pressed=/);
   assert.match(app, /data-package=/);
-  assert.match(app, /package-comparison/);
+  assert.match(app, /package-tabs/);
 });
 test("all three packages expose guarded qualifications and package matching text", () => {
   for(const id of ["FP12", "PA18", "TTFS"]){
