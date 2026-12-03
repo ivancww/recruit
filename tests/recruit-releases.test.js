@@ -7,11 +7,11 @@ const data=require('../releases.json');
 const load=path=>fs.readFileSync(require('node:path').join(__dirname,'..',path),'utf8');
 test('App release manifest includes immutable identity, Chinese details and visible version',()=>{
  assert.equal(releases.valid(data),true);
- assert.equal(data.currentVersion,'v2.1.5');
- assert.equal(data.releases.filter(x=>x.published).length,3);
- assert.equal(data.releases[0].id,'recruit-v2.1.5-20261203');
- assert.match(load('index.html'),/v2\.1\.5/);
- assert.match(load('recruit-content.js'),/version: "v2\.1\.5"/);
+ assert.equal(data.currentVersion,'v2.1.6');
+ assert.equal(data.releases.filter(x=>x.published).length,4);
+ assert.equal(data.releases[0].id,'recruit-v2.1.6-20261204');
+ assert.match(load('index.html'),/v2\.1\.6/);
+ assert.match(load('recruit-content.js'),/version: "v2\.1\.6"/);
 });
 test('semantic versions compare numerically; malformed versions cannot trigger lock',()=>{
  assert.equal(releases.compare('v2.10.0','v2.9.9'),1);

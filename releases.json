@@ -1,8 +1,20 @@
 {
   "appId": "recruit",
   "schema": "ava-independent-release-v1",
-  "currentVersion": "v2.1.5",
+  "currentVersion": "v2.1.6",
   "releases": [
+    {
+      "id": "recruit-v2.1.6-20261204",
+      "version": "v2.1.6",
+      "publishedAt": "2026-12-04",
+      "published": true,
+      "title": "行業前景及事業發展",
+      "changes": [
+        "更新行業前景、專業認可及轉介內容。",
+        "簡化發展路線及方案選擇，優化收入模擬和續保圖表。",
+        "以四個獨立 AVA App 展示客戶規劃工具，整理事業發展及可能機會。"
+      ]
+    },
     {
       "id": "recruit-v2.1.5-20261203",
       "version": "v2.1.5",
