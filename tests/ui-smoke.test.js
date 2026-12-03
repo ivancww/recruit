@@ -36,7 +36,7 @@ test("guided flow reaches income result without console errors", async () => {
   for (let i = 0; i < 3; i += 1) await page.locator("#idealOptions .option").nth(i).click();
   await page.click('[data-step="ideal"] [data-next]');
     await page.click('[data-step="rank"] [data-next]');
-  await page.fill("#reasonInput0","重視收入");
+  await page.locator('#whyThreeFields [data-value-index="0"] .option').first().click();
   await page.click('[data-step="why-three"] [data-next]');
   await page.click('#employmentOptions [data-value="not-employed"]');
   await page.click('[data-step="employment"] [data-next]');
@@ -129,7 +129,7 @@ for (const viewport of [
     assert.equal(selected,3);
     await page.click('[data-step="ideal"] [data-next]');
     await page.click('[data-step="rank"] [data-next]');
-    assert.ok(await page.locator("#whyThreeFields textarea").count()===3);
+    assert.equal(await page.locator("#whyThreeFields textarea").count(),0);
     const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
     assert.ok(dimensions.scroll<=dimensions.client,`interactive overflow ${dimensions.scroll} > ${dimensions.client}`);
     assert.deepEqual(errors,[]);
@@ -314,7 +314,7 @@ for(const viewport of [
    const card=document.querySelector(".flow-page.active .hero-card");
    const nav=button.closest(".recruit-global-nav");
    const rect=button.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
-   return {outside:!!nav&&!card.contains(button)&&!document.querySelector(".app-header").contains(button),
+   return {outside:!!nav&&!card.contains(button)&&document.querySelector(".app-header").contains(button),
      above:rect.bottom<=cardRect.top,contained:rect.left>=0&&rect.right<=innerWidth,
      touch:rect.height>=44,overflow:document.documentElement.scrollWidth>innerWidth};
   });
@@ -388,19 +388,17 @@ for(const [device,width,height] of reviewSizes){
     await page.getByRole("button",{name:"上移"+labels[2],exact:true}).click();
     await capture("ranking");
     await next();
-    const fields=page.locator("#whyThreeFields textarea");
     const headings=page.locator("#whyThreeFields h3");
     assert.deepEqual(await headings.allTextContents(),[labels[0],labels[2],labels[1]].map((v,i)=>`Top ${i+1} · ${v}`));
-    const reasons=["希望慢慢累積儲備","想預留時間陪家人","每月開支容易安排"];
-    for(let i=0;i<3;i++)await fields.nth(i).fill(reasons[i]);
+    assert.equal(await page.locator("#whyThreeFields textarea").count(),0);
+    for(let i=0;i<3;i++)await page.locator(`#whyThreeFields [data-value-index="${i}"] .option`).nth(i).click();
     await capture("reasons");
     await page.locator(".flow-page.active [data-back]").click();
     await page.getByRole("button",{name:"上移"+labels[1],exact:true}).click();
     await next();
     await page.reload();
     await page.click("#resumeButton");
-    assert.deepEqual(await fields.evaluateAll(nodes=>nodes.map(el=>el.value)),[reasons[0],reasons[2],reasons[1]]);
-    await fields.first().fill("");
+    assert.deepEqual(await page.locator('#whyThreeFields .option[aria-pressed="true"]').allTextContents(),["生活需要","長遠目標","個人發展"]);
     await next();
     await page.click('#employmentOptions [data-value="not-employed"]');
     await next();
@@ -429,32 +427,19 @@ for(const [device,width,height] of reviewSizes){
   });
 }
 
-test("candidate backup restores value-keyed reasons independently of the editor",async()=>{
-  const page=await browser.newPage();
-  await page.goto(baseUrl+"/index.html?avaEntry=frontend");
-  await page.click('[data-step="welcome"] [data-next]');
-  for(let i=0;i<3;i++)await page.locator("#idealOptions button").nth(i).click();
-  await page.click('[data-step="ideal"] [data-next]');
-  await page.click('[data-step="rank"] [data-next]');
-  const answers=["<客戶原文> & 需要","希望有發展","預留家庭時間"];
-  for(let i=0;i<3;i++)await page.fill("#reasonInput"+i,answers[i]);
-  await page.goto(baseUrl+"/index.html?avaEntry=user");
-  await page.click("#settingsButton");
-  const download=page.waitForEvent("download");
-  await page.click("#exportButton");
-  const backup=await (await download).path();
-  const data=JSON.parse(fs.readFileSync(backup,"utf8"));
-  assert.equal(data.sessions.length,1);
-  assert.deepEqual(Object.values(data.sessions[0].reasons),answers);
-  assert.ok(!JSON.stringify(data.userOverrides).includes(answers[2]));
-  const restored=await browser.newPage();
-  await restored.goto(baseUrl+"/index.html?avaEntry=user");
-  await restored.click("#settingsButton");
-  await Promise.all([restored.waitForEvent("load"),restored.locator("#importInput").setInputFiles(backup)]);
-  await restored.goto(baseUrl+"/index.html?avaEntry=frontend");
-  await restored.click("#resumeButton");
-  assert.deepEqual(await restored.locator("#whyThreeFields textarea").evaluateAll(nodes=>nodes.map(n=>n.value)),answers);
-  await page.close();await restored.close();
+test("v2.1.4 backup preserves legacy written reasons",async()=>{
+ const page=await browser.newPage();
+ const old={id:"legacy",name:"Legacy",step:"why-three",ideal:["工作穩定","時間自主","工作有意義"],reasons:{"工作穩定":"舊有文字"},satisfaction:{"時間自主":"yes"},stayReason:"舊有原因",updatedAt:"2026-11-20T12:00:00Z"};
+ await page.goto(baseUrl+"/index.html?avaEntry=user");
+ await page.click("#settingsButton");
+ const backup=Buffer.from(JSON.stringify({type:"ava-recruit-backup",version:"v2.1.4",sessions:[old],activeId:"legacy",userOverrides:{}}));
+ await Promise.all([page.waitForEvent("load"),page.locator("#importInput").setInputFiles({name:"backup.json",mimeType:"application/json",buffer:backup})]);
+ await page.goto(baseUrl+"/index.html?avaEntry=frontend");await page.click("#resumeButton");
+ await page.locator('#whyThreeFields [data-value-index="0"] .option').last().click();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("ava:recruit:sessions:v2"))[0]);
+ assert.equal(saved.reasons["工作穩定"],"舊有文字");assert.equal(saved.satisfaction["時間自主"],"yes");assert.equal(saved.stayReason,"舊有原因");
+ assert.equal(await page.locator('.flow-page.active textarea').count(),0);
+ await page.close();
 });
 
 test("older candidate keeps obsolete choice evidence but must consciously reselect a current value",async()=>{
@@ -492,4 +477,37 @@ test("older candidate keeps obsolete choice evidence but must consciously resele
  assert.deepEqual(store.retired,["穩定收入"]);
  assert.equal(store.oldReason,"原來嘅收入想法");
  await page.close();
+});
+
+
+test("bottom shortcuts and optional conversations preserve sessions",async()=>{
+ const page=await browser.newPage({viewport:{width:768,height:1024},reducedMotion:"reduce"});
+ await page.goto(baseUrl+"/index.html?avaEntry=frontend");
+ const errors=[];page.on("pageerror",error=>errors.push(error.message));
+ assert.equal(await page.locator("#headerVersion").innerText(),"v2.1.5");
+ await page.locator('[data-jump="industry-prospects"]').click();
+ assert.equal(await page.locator('[data-step="industry-prospects"].active').count(),1);
+ await page.locator('[data-jump="income-intro"]').click();
+ assert.equal(await page.locator('[data-step="income-intro"].active').count(),1);
+ await page.locator('.flow-page.active [data-back]').click();
+ assert.equal(await page.locator('[data-step="industry-prospects"].active').count(),1);
+ await page.locator('[data-jump="ideal"]').click();
+ for(let i=0;i<3;i++)await page.locator('#idealOptions .option').nth(i).click();
+ await page.locator('.flow-page.active [data-next]').click();await page.locator('.flow-page.active [data-next]').click();
+ await page.locator('#whyThreeFields [data-value-index="0"] .option').last().click();
+ assert.equal(await page.locator('.flow-page.active textarea, .flow-page.active input').count(),0);
+ await page.screenshot({path:path.join(root,'ui-snapshots','v215-reasons.png'),fullPage:true});
+ await page.locator('.flow-page.active [data-next]').click();await page.click('#employmentOptions [data-value="employed"]');await page.locator('.flow-page.active [data-next]').click();
+ assert.equal(await page.locator('#satisfactionOptions .choice-card').count(),4);
+ await page.screenshot({path:path.join(root,'ui-snapshots','v215-satisfaction.png'),fullPage:true});
+ await page.locator('.flow-page.active [data-next]').click();
+ assert.equal(await page.locator('#stayOptions .choice-card').count(),4);
+ await page.screenshot({path:path.join(root,'ui-snapshots','v215-stay.png'),fullPage:true});
+ await page.locator('#stayOptions [data-value="other"]').click();
+ assert.equal(await page.locator('.flow-page.active textarea, .flow-page.active input').count(),0);
+ await page.locator('.flow-page.active [data-next]').click();
+ assert.equal(await page.locator('#desiredOptions .choice-card').count(),4);
+ await page.locator('#desiredOptions [data-value="other"]').click();
+ assert.equal(await page.locator('.flow-page.active textarea, .flow-page.active input').count(),0);
+ assert.deepEqual(errors,[]);await page.close();
 });
