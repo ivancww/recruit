@@ -15,7 +15,7 @@
   const steps = ["welcome","ideal","rank","why-three","employment","satisfaction","stay-reason","desired-work","change-interest","financial-work","financial-tradeoff","discovery-recap","industry-prospects","industry","ava-method","career-ladder","career-tradeoff","path-choice","paths","income-intro","package-guide","income-input","income-result","career-compare","reflection","complete"];
   const pages = {
     welcome:`<div class="hero-card"><span class="eyebrow">CAREER DISCOVERY</span><h1>先了解你想要嘅工作，<br>再了解保險業。</h1><p>呢個流程唔係要證明你適合。可能適合，亦可能唔適合；重點係將工作內容、可能得到嘅嘢同需要承擔嘅代價一齊看清楚。</p><div class="hero-actions"><button class="primary-button" data-next>開始探索</button><button class="secondary-button" id="resumeButton" hidden>繼續上次進度</button></div></div>`,
-    ideal:q("01 · 我的理想工作","如果唔考慮工種，你理想中一份工作最重要係啲乜？","先揀最重要 3 項。選項只係幫你表達自己，冇標準答案。",`<div class="option-grid" id="idealOptions"></div><div class="selection-status" id="idealStatus">已選 0/3</div>`,true,"排列 Top 3"),
+    ideal:q("01 · 我的理想工作","如果唔考慮工種，你理想中一份工作最重要係啲乜？","先揀最重要 3 項。選項只係幫你表達自己，冇標準答案。",`<div class="option-grid" id="idealOptions"></div><div class="selection-status" id="idealStatus">已選 0/3</div><p class="recruit-legacy-choice-note" id="legacyIdealNote" role="status" hidden></p>`,true,"排列 Top 3"),
     rank:q("01 · 我的理想工作","排列 Top 3","用上下箭嘴排列你揀嘅三項，將最重要嘅放喺第一位。",`<div class="rank-list" id="rankValues"></div>`,false,"繼續"),
     employment:q("02 · 現時工作","你而家有冇一份主要工作？","",`<div class="single-options" id="employmentOptions"><button class="choice-card" data-value="employed">有，目前有主要工作</button><button class="choice-card" data-value="not-employed">暫時冇／情況不同</button></div>`,true,"繼續"),
     "why-three":q("01 · 最重要嘅三點","點解呢 3 點對你咁重要？","試下講下原因，了解你重視乜，比單純揀選項更重要。",`<div id="whyThreeFields" class="interview-questions"></div>`,false,"了解現職情況",true),
@@ -55,8 +55,27 @@
   function go(target, persist=true){
     const flow=flowSteps();
     if(!flow.includes(target))return;
-    state.ideal = [...new Set((state.ideal || []).filter(value => C.idealValues.includes(value)))].slice(0,3);
-    if (["rank","why-three"].includes(target) && state.ideal.length !== 3) target="ideal";
+    // Older candidate responses are evidence, not silently interchangeable values.
+    // "穩定收入" is NOT auto-renamed to "工作穩定": their meanings differ.
+    const previous=Array.isArray(state.ideal)?state.ideal:[];
+    const current=previous.map(value=>value==="工作與生活平衡"?"Work-Life Balance":value);
+    const retired=previous.filter(value=>!C.idealValues.includes(value)&&value!=="工作與生活平衡");
+    if(retired.length){
+      state.retiredIdealSelections=[...new Set([...(state.retiredIdealSelections||[]),...retired])];
+    }
+    if(previous.includes("工作與生活平衡")){
+      state.reasons ||= {};
+      state.satisfaction ||= {};
+      if(state.reasons["工作與生活平衡"] && !state.reasons["Work-Life Balance"])
+        state.reasons["Work-Life Balance"]=state.reasons["工作與生活平衡"];
+      if(state.satisfaction["工作與生活平衡"] && !state.satisfaction["Work-Life Balance"])
+        state.satisfaction["Work-Life Balance"]=state.satisfaction["工作與生活平衡"];
+    }
+    state.ideal=[...new Set(current.filter(value=>C.idealValues.includes(value)))].slice(0,3);
+    if((retired.length && target!=="welcome") ||
+       (steps.indexOf(target)>steps.indexOf("ideal") &&
+        steps.indexOf(target)<steps.indexOf("complete") && state.ideal.length!==3))
+      target="ideal";
     step=target;
     const at=flow.indexOf(step);
     const anchor=steps.includes(step)?step:flow.slice(0,at).reverse().find(x=>steps.includes(x))||"welcome";
@@ -85,7 +104,13 @@
   function optionButtons(items,selected){return items.map(x=>`<button class="option${selected.includes(x)?" selected":""}" data-value="${escape(x)}" aria-pressed="${selected.includes(x)}">${escape(x)}</button>`).join("")}
   function render(){
     if(step==="welcome"){const b=document.getElementById("resumeButton");b.hidden=!activeId;b.onclick=()=>{const s=sessions.find(x=>x.id===activeId);if(s){state=s;result=null;go(s.step==="complete"?"reflection":s.step)}}}
-    if(step==="ideal")renderMulti("idealOptions",cloudCatalog ? cloudCatalog.idealValues : C.idealValues,state.ideal,"idealStatus");
+    if(step==="ideal"){
+      renderMulti("idealOptions",cloudCatalog ? cloudCatalog.idealValues : C.idealValues,state.ideal,"idealStatus");
+      const notice=document.getElementById("legacyIdealNote");
+      const retired=Array.isArray(state.retiredIdealSelections)?state.retiredIdealSelections:[];
+      notice.hidden=!retired.length||state.ideal.length===3;
+      notice.textContent=notice.hidden?"":"舊版選項（"+retired.join("、")+"）已不再提供；原有原因仍保留於本機候選人備份。請從現有十項重新選滿三項。";
+    }
     if(step==="employment")renderSingle("employmentOptions",state.employment);
     if(step==="rank")renderRanking();
     if(step==="why-three")renderWhyThree();
