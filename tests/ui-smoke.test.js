@@ -630,7 +630,21 @@ for (const viewport of [
    assert.equal(await page.locator('#'+id).inputValue(),Number(value).toLocaleString('en-US'));
   }
   await capture('inputs');
+  assert.match(await page.locator('#continuousInput').locator('..').innerText(),/第 1 至第 7 年持續 MDRT/);
+  await page.locator('#continuousInput').check();
   await page.locator('[data-step="income-input"] [data-next]').click();
+  const incomeState=await page.evaluate(()=>JSON.parse(localStorage.getItem("ava:recruit:sessions:v2"))[0].income);
+  assert.equal(incomeState.continuousMdrt,true);
+  const E=require("../recruit-engine.js");
+  const equalYears=Array.from({length:7},()=>({...incomeState.years[0]}));
+  const expectedContinuous=E.calculate({...incomeState,years:equalYears,continuousMdrt:true});
+  const expectedBasic=E.calculate({...incomeState,years:equalYears,continuousMdrt:false});
+  const comparisonText=await page.locator('#mdrtComparison').innerText();
+  assert.match(comparisonText,/第 1 至 7 年|首年及往後六年/);
+  assert.ok(comparisonText.includes("$"+Math.round(expectedContinuous.cumulative).toLocaleString("en-US")));
+  assert.ok(comparisonText.includes("$"+Math.round(expectedBasic.cumulative).toLocaleString("en-US")));
+  assert.ok(comparisonText.includes("門檻"));
+  for(let year=1;year<=7;year++)assert.ok(expectedContinuous.yearly[year].mdrt>=expectedBasic.yearly[year].mdrt);
   assert.equal(await page.locator('#incomeSummary .summary-card').count(),1);
   assert.equal(await page.locator('#incomeBreakdown .breakdown-item').count(),6);
   await capture('result');
