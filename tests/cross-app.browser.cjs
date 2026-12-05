@@ -58,6 +58,13 @@ const reports=[],errors=[];
   assert.equal(await page.evaluate(()=>localStorage.getItem('ava:recruit:active-session:v2')),before.id);
   const omit=o=>{const {updatedAt,...v}=o;return v};assert.deepEqual(omit(after),omit(before));
   await page.reload();await active('ava-method').waitFor();
+  if(i===0){
+   // Native browser Back reopens the module without redirect loops.
+   await page.goBack();await page.waitForURL('**/medical/**');
+   await page.locator('header [data-recruit-return]').click();await active('ava-method').waitFor();
+   assert.equal(await page.evaluate(()=>localStorage.getItem('ava:recruit:active-session:v2')),before.id);
+   reports.push('PASS native browser Back reopens module; contextual return restores original candidate');
+  }
   reports.push('PASS Platform → Recruit → '+apps[i]+' → original Recruit page; reload; legacy session intact');
  }
  // New-tab launch returns to the already open Recruit tab where supported.
