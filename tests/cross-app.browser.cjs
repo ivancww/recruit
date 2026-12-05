@@ -118,6 +118,14 @@ const reports=[],errors=[];
   }
   reports.push('PASS '+device.name+': diagrams, both journeys, cursor, MDRT preview, chart, four actual return buttons');
  }
+ const userPage=await context.newPage();await userPage.goto(origin+'/recruit/?avaEntry=user');
+ await userPage.locator('[data-jump="industry-prospects"]').click();
+ for(const step of ['industry-prospects','industry'])await userPage.locator(`[data-step="${step}"].active [data-next]`).click();
+ const draftTitle=userPage.locator('[data-step="ava-method"].active h2');await draftTitle.fill('未儲存的 User 草稿');
+ const userPopup=userPage.waitForEvent('popup');await userPage.locator('#methodCards a').first().click();
+ const previewApp=await userPopup;assert.equal(new URL(userPage.url()).searchParams.get('avaEntry'),'user');
+ assert.equal(await draftTitle.innerText(),'未儲存的 User 草稿');await previewApp.close();await userPage.close();
+ reports.push('PASS User Edit module preview opens separately and preserves unsaved presentation');
  await page.evaluate(()=>{localStorage.removeItem('ava:recruit:sessions:v2');localStorage.removeItem('ava:recruit:active-session:v2')});
  await page.goto(origin+'/recruit/?avaEntry=frontend&avaResume=1&avaPage=ava-method');await active('ava-method').waitFor();
  assert.equal(await page.evaluate(()=>localStorage.getItem('ava:recruit:sessions:v2')),null);reports.push('PASS missing session safely opens method page without overwriting storage');
