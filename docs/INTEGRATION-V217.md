@@ -37,7 +37,7 @@ Each App accepts only the fixed `https://ivancww.github.io` origin and exact dep
 
 ## Unresolved acceptance gates
 
-**BLOCKED: future-year-only MDRT qualification.** The existing `continuousMdrt` flag applies to all seven years, including year one. There is no annual eligibility history. The A/B preview is labelled as actual existing false/true engine behavior. It is not presented as a verified subsequent-year award. See [MDRT-SCENARIO-PROPOSAL.md](MDRT-SCENARIO-PROPOSAL.md) for the required company-source confirmations. No engine rates or eligibility rules are invented.
+**BLOCKED: future-year-only MDRT qualification.** The existing `continuousMdrt` flag applies to all seven years, including year one. Even with the flag off, the engine includes the basic MDRT award in each year reaching its FYC threshold. There is no annual eligibility history. The A/B preview is labelled as actual existing false/true engine behavior. It is not presented as a verified subsequent-year award. See [MDRT-SCENARIO-PROPOSAL.md](MDRT-SCENARIO-PROPOSAL.md) for the required company-source confirmations. No engine rates or eligibility rules are invented.
 
 **BLOCKED: physical and post-deployment proof.** Chromium viewport QA covers iPad portrait/landscape, HONOR unfolded/folded, phone and desktop dimensions. Actual iPad Safari, HONOR Chrome, installed PWA lifecycle and public deployed round trips require device/production verification after approval. No Draft change is deployed for this review.
 
