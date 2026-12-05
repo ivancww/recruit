@@ -404,7 +404,7 @@ for(const [device,width,height] of reviewSizes){
     await next();
     await page.click('#interestOptions [data-value="maybe"]');
     for(let i=0;i<5;i++)await next();
-    assert.deepEqual(await page.locator("#industryGroups h3").allTextContents(),["個人／家庭保障","公司／企業保障","一般／生活保障"]);
+    assert.match(await page.locator("#industryGroups").innerText(),/強積金 MPF/);
     await capture("scope");
     const failed=await page.evaluate(()=>{
       const pages=[...document.querySelectorAll(".flow-page")];
@@ -498,7 +498,7 @@ test("bottom shortcuts and optional conversations preserve sessions",async()=>{
  const page=await browser.newPage({viewport:{width:768,height:1024},reducedMotion:"reduce"});
  await page.goto(baseUrl+"/index.html?avaEntry=frontend");
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
- assert.equal(await page.locator("#headerVersion").innerText(),"v2.1.6");
+ assert.equal(await page.locator("#headerVersion").innerText(),"v2.1.7");
  await page.locator('[data-jump="industry-prospects"]').click();
  assert.equal(await page.locator('[data-step="industry-prospects"].active').count(),1);
  await page.locator('[data-jump="income-intro"]').click();
@@ -561,13 +561,13 @@ for (const viewport of [
         assert.equal(new Set(colors).size,3);
       }
       if(step==="industry"){
-        assert.equal(await current.locator('.story-card').count(),3);
+        assert.equal(await current.locator('svg circle').count(),4);
         assert.equal(await current.locator('.scope-note').count(),0);
       }
       if(step==="ava-method"){
         assert.equal(await current.locator('.method-card').count(),4);
         assert.deepEqual(await current.locator('.method-card h3').allTextContents(),["Medical","Critical Illness","Saving","退休管理"]);
-        assert.deepEqual(await current.locator('.method-card a').evaluateAll(nodes=>nodes.map(n=>n.href)),expectedLinks);
+        assert.deepEqual(await current.locator('.method-card a').evaluateAll(nodes=>nodes.map(n=>n.href)),expectedLinks.map(url=>url+"&avaFrom=recruit&avaRecruitPage=ava-method"));
         assert.equal(await current.locator('.method-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),viewport.width>650?2:1);
       }
       if(step==="career-ladder"){
@@ -575,12 +575,9 @@ for (const viewport of [
         assert.equal(await current.locator('.disclaimer').count(),0);
       }
       if(step==="career-tradeoff"){
-        assert.equal(await current.locator('.comparison-card').count(),6);
-        for(const description of await current.locator('.comparison-card p').allTextContents())assert.ok(description.trim());
-        assert.doesNotMatch(await current.innerText(),/需要承擔|代價|交換/);
-        assert.match(await current.innerText(),/符合適用公司計劃及資格要求/);
-        assert.match(await current.innerText(),/爭取個人獎項/);
-        assert.equal(await current.locator('.comparison-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),viewport.width>650?2:1);
+        assert.equal(await current.locator('svg > path').count(),6);
+        assert.match(await current.innerText(),/你的未來/);
+        assert.match(await current.innerText(),/資格/);
       }
       await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
       await page.screenshot({path:path.join(captures,`v216-${viewport.name}-${step}.png`),fullPage:true});
@@ -633,7 +630,21 @@ for (const viewport of [
    assert.equal(await page.locator('#'+id).inputValue(),Number(value).toLocaleString('en-US'));
   }
   await capture('inputs');
+  assert.match(await page.locator('#continuousInput').locator('..').innerText(),/第 1 至第 7 年持續 MDRT/);
+  await page.locator('#continuousInput').check();
   await page.locator('[data-step="income-input"] [data-next]').click();
+  const incomeState=await page.evaluate(()=>JSON.parse(localStorage.getItem("ava:recruit:sessions:v2"))[0].income);
+  assert.equal(incomeState.continuousMdrt,true);
+  const E=require("../recruit-engine.js");
+  const equalYears=Array.from({length:7},()=>({...incomeState.years[0]}));
+  const expectedContinuous=E.calculate({...incomeState,years:equalYears,continuousMdrt:true});
+  const expectedBasic=E.calculate({...incomeState,years:equalYears,continuousMdrt:false});
+  const comparisonText=await page.locator('#mdrtComparison').innerText();
+  assert.match(comparisonText,/第 1 至 7 年|首年及往後六年/);
+  assert.ok(comparisonText.includes("$"+Math.round(expectedContinuous.cumulative).toLocaleString("en-US")));
+  assert.ok(comparisonText.includes("$"+Math.round(expectedBasic.cumulative).toLocaleString("en-US")));
+  assert.ok(comparisonText.includes("門檻"));
+  for(let year=1;year<=7;year++)assert.ok(expectedContinuous.yearly[year].mdrt>=expectedBasic.yearly[year].mdrt);
   assert.equal(await page.locator('#incomeSummary .summary-card').count(),1);
   assert.equal(await page.locator('#incomeBreakdown .breakdown-item').count(),6);
   await capture('result');

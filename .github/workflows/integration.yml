@@ -1,0 +1,59 @@
+name: Recruit cross-App integration
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ivancww/medical
+          ref: 83ca5aacce54ec55b76641a923886b8d64a4ef4f
+          path: integration-deps/medical
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ivancww/critical-illness-
+          ref: 9cf8cd1e4898f84c1311f550f592e5cd04c1d92f
+          path: integration-deps/critical-illness-
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ivancww/5pay-saving-plan
+          ref: 0f04614bbc13e91378c8821a037b3bba9af9f43d
+          path: integration-deps/5pay-saving-plan
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ivancww/everbliss
+          ref: 02e2643ed485892869c32ae447a36bc1d604b2ac
+          path: integration-deps/everbliss
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ivancww/avaplatform
+          ref: 46c0c2122e63f8b30534bfdbd198b0bca9c1df28
+          path: integration-deps/avaplatform
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node integration-deps/everbliss/scripts/build.js
+      - name: Actual five-App round trips and six responsive viewports
+        env:
+          AVA_INTEGRATION_ROOT: ${{ github.workspace }}/integration-deps
+          AVA_PLATFORM_ROOT: ${{ github.workspace }}/integration-deps/avaplatform
+        run: |
+          node tests/cross-app.browser.cjs
+          node tests/pwa-shell.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recruit-v217-integration-screenshots
+          path: integration-snapshots/
+          retention-days: 14

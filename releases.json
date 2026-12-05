@@ -1,8 +1,20 @@
 {
   "appId": "recruit",
   "schema": "ava-independent-release-v1",
-  "currentVersion": "v2.1.6",
+  "currentVersion": "v2.1.7",
   "releases": [
+    {
+      "id": "recruit-v2.1.7-20261206",
+      "version": "v2.1.7",
+      "publishedAt": "2026-12-06",
+      "published": true,
+      "title": "事業發展及跨 App 展示",
+      "changes": [
+        "以淺色圓形圖展示多元業務及你的未來。",
+        "加入發展路線及現有 MDRT 引擎情境比較。",
+        "由 Recruit 開啟四個工具後可返回原頁。"
+      ]
+    },
     {
       "id": "recruit-v2.1.6-20261204",
       "version": "v2.1.6",
