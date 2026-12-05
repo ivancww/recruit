@@ -17,7 +17,9 @@ const root=path.resolve(__dirname,'..'),deps=process.env.AVA_INTEGRATION_ROOT||p
   const page=await context.newPage();await page.goto(base+'/'+app+'/?avaEntry=frontend');
   await page.evaluate(()=>localStorage.setItem('ava:integration:preservation-sentinel','keep'));
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
-  await page.reload();
+  // Medical/CI may reload once on controllerchange. Await that handoff if it
+  // supersedes this warm-up navigation; actual offline failures still fail below.
+  try{await page.reload()}catch(error){if(!error.message.includes('net::ERR_ABORTED'))throw error;await page.waitForLoadState('load')}
   const asset=app==='recruit'?'recruit-diagrams.js':'recruit-return.js';
   await page.waitForFunction(async asset=>Boolean(await caches.match(new URL(asset,location.href).href)),asset);
   assert.ok(await page.evaluate(async asset=>Boolean(await caches.match(new URL(asset,location.href).href)),asset),app+' missing offline asset');
