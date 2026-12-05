@@ -97,6 +97,8 @@ const reports=[],errors=[];
   // Edit in the middle without replacing or moving the focused input.
   await page.locator('#medInput').evaluate(el=>{el.focus();el.setSelectionRange(2,2)});await page.keyboard.type('9');
   assert.equal(await page.locator('#medInput').inputValue(),'19,234,567');assert.equal(await page.locator('#medInput').evaluate(el=>el.selectionStart),2);
+  // Screenshot scenario: synthetic annual premiums, never default sales claims.
+  for(const [id,value] of [['medInput','200000'],['ciInput','400000'],['savInput','800000']])await page.locator('#'+id).fill(value);
   await next('income-input');
   const income=await page.evaluate(()=>JSON.parse(localStorage.getItem('ava:recruit:sessions:v2'))[0].income);
   const E=require('../recruit-engine.js'),years=Array.from({length:7},()=>({...income.years[0]}));
