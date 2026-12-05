@@ -71,8 +71,9 @@ const reports=[],errors=[];
  const popupPromise=page.waitForEvent('popup');
  await page.evaluate(()=>window.open(document.querySelector('#methodCards a').href,'_blank'));
  const popup=await popupPromise;await popup.locator('header [data-recruit-return]').waitFor();
- const closed=popup.waitForEvent('close');await popup.locator('[data-recruit-return]').click();await closed;
- assert.equal(await active('ava-method').count(),1);reports.push('PASS existing Recruit opener focused; no duplicate return tab');
+ await page.locator('[data-jump="industry-prospects"]').click();
+ const closed=popup.waitForEvent('close');await popup.locator('header [data-recruit-return]').click();await closed;
+ await active('ava-method').waitFor();assert.equal(await active('ava-method').count(),1);reports.push('PASS existing Recruit opener focused; no duplicate return tab');
  for(const [app,id] of apps.map((app,i)=>[app,['medical','critical-illness','5pay','everbliss'][i]])){
   await platformLaunch(id);assert.equal(await page.locator('[data-recruit-return]').count(),0);
   await page.locator('header a').filter({hasText:'返回 AVA'}).first().click();await page.waitForURL('**/avaplatform/**');

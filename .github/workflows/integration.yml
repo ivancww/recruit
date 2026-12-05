@@ -11,25 +11,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: ivancww/medical
-          ref: 7b4400853f0fb851d39803f30f190ae5613cbd88
+          ref: 83ca5aacce54ec55b76641a923886b8d64a4ef4f
           path: integration-deps/medical
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: ivancww/critical-illness-
-          ref: 8eadacf2c0b313471d4371357051294d766bf022
+          ref: 9cf8cd1e4898f84c1311f550f592e5cd04c1d92f
           path: integration-deps/critical-illness-
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: ivancww/5pay-saving-plan
-          ref: 20f5c9d65a54719f54d8395810bc0352064b3546
+          ref: 0f04614bbc13e91378c8821a037b3bba9af9f43d
           path: integration-deps/5pay-saving-plan
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: ivancww/everbliss
-          ref: 4f35410528b77cbff60742d3a231df75507838c1
+          ref: 02e2643ed485892869c32ae447a36bc1d604b2ac
           path: integration-deps/everbliss
           persist-credentials: false
       - uses: actions/checkout@v4
