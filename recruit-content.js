@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
   root.RECRUIT_CONTENT = Object.freeze({
-    version: "v2.1.6",
+    version: "v2.1.7",
     theme: Object.freeze({ name: "AVA Recruit", subtitle: "Career Discovery & Recruitment Conversation System" }),
     idealValues: Object.freeze(["收入有上升空間", "時間自主", "工作有意義", "發展／晉升空間", "可以建立自己事業", "團隊環境", "專業成長", "Work-Life Balance", "工作穩定", "公司福利"]),
     currentValues: Object.freeze(["穩定收入", "公司福利", "固定工作時間", "清晰晉升制度", "工作穩定", "團隊支援", "專業身份", "固定假期", "熟悉工作環境", "其他"]),
@@ -44,8 +44,8 @@
       ["建立自己客戶基礎", "長期累積自己的客戶及 Referral Network。", "初期需要主動建立市場、面對拒絕及持續服務。"]
     ]),
     paths: Object.freeze({
-      flexible: { title: "漸進發展／Flexible Path", intro: "保留目前主要收入來源，以較彈性方式了解行業、學習專業知識及體驗工作模式，再決定下一步。", gets: ["保留主要收入來源", "Career Change 風險較低", "有時間實際了解行業"], costs: ["可投入時間較少", "發展速度可能較慢", "同時兼顧兩邊", "晚上／週末可能需要分配時間", "需要更高時間管理能力"] },
-      fulltime: { title: "全力發展／Full-time Path", intro: "將主要時間投入保險事業，以較完整時間建立專業、客戶基礎及事業發展。", gets: ["投入時間較完整", "集中建立客戶及專業", "較完整參與培訓及團隊活動", "較多時間建立業務基礎"], costs: ["放棄／降低原有固定收入安全感", "初期收入可能波動", "財務壓力可能較大", "需要較高活動量及自律", "Career Change 心理壓力較高"] }
+      flexible: { journey: ["保留現有主要收入","利用可安排時間學習及發展","逐步建立客戶服務與新業務","爭取額外每月收入機會","按個人情況選擇繼續兼職或增加投入"], title: "漸進發展／Flexible Path", intro: "保留現有工作，利用可安排時間，逐步建立額外收入來源。", gets: ["保留主要收入來源", "Career Change 風險較低", "有時間實際了解行業"], costs: ["可投入時間較少", "發展速度可能較慢", "同時兼顧兩邊", "晚上／週末可能需要分配時間", "需要更高時間管理能力"] },
+      fulltime: { journey: ["專業學習與入門","建立客戶及人脈網絡","發展業務與持續服務","累積新業務及續保收入機會","專業認可及管理發展"], title: "全力發展／Full-time Path", intro: "集中投入專業事業，建立客戶基礎與長遠收入機會。", gets: ["投入時間較完整", "集中建立客戶及專業", "較完整參與培訓及團隊活動", "較多時間建立業務基礎"], costs: ["放棄／降低原有固定收入安全感", "初期收入可能波動", "財務壓力可能較大", "需要較高活動量及自律", "Career Change 心理壓力較高"] }
     }),
     reflectionOptions: Object.freeze(["日常工作", "收入及發展", "如何開始", "其他"]),
     packages: Object.freeze({
