@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: ivancww/critical-illness-
-          ref: 48634fab5449855586448b430030522b0b9a9761
+          ref: bff2e198387d2ee3748268ec5506c10d3da113a1
           path: integration-deps/critical-illness-
           persist-credentials: false
       - uses: actions/checkout@v4

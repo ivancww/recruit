@@ -28,10 +28,11 @@ Each App accepts only the fixed `https://ivancww.github.io` origin and exact dep
 
 - Recruit: 93 automated/rendered tests, including legacy backups, User Edit, branching, calculation, cache/update and six responsive viewports.
 - Medical: 31 standalone regression scripts plus navigation tests.
-- CI: 163 unit tests plus navigation tests.
+- CI: 164 unit tests plus navigation tests.
 - Saving: 61 Node tests; 20 of 22 additional Python scripts pass. `customer_flow_round2.test.py` and `multi_phase_runtime.test.py` already fail on unmodified main with the same obsolete-copy expectations; no Saving content/calculation changes are made to satisfy them.
 - Everbliss: 159 tests plus build and navigation tests.
 - `tests/cross-app.browser.cjs` uses all five actual sources plus the pinned Platform source at production origins. It verifies four round trips, four normal Platform returns, standalone and malicious-context behavior, refresh, popup return, missing session, legacy data, cursor stability, engine totals, and six responsive viewports. Screenshots are uploaded by the integration workflow.
+- Actual localhost Service Workers control all five shells, cache each new navigation/diagram asset, reload offline and preserve a Local Storage sentinel. CI’s pre-existing navigate-mode Request cloning bug is repaired with a one-line URL fetch and an offline-response regression test.
 - External cloud calls are blocked. The Platform fixture represents an installed, initialized customer shell; it does not grant Admin access. This is source integration evidence, not authenticated production proof.
 
 ## Unresolved acceptance gates
