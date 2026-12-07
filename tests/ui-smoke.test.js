@@ -15,7 +15,7 @@ test.before(async () => {
     const requested = req.url === "/" ? "index.html" : req.url.split("?")[0].slice(1);
     const target = path.resolve(root, requested);
     if (!target.startsWith(root) || !fs.existsSync(target)) { res.writeHead(404).end(); return; }
-    const type = target.endsWith(".js") ? "text/javascript" : target.endsWith(".css") ? "text/css" : target.endsWith(".json") ? "application/json" : "text/html";
+    const type = target.endsWith(".png") ? "image/png" : target.endsWith(".js") ? "text/javascript" : target.endsWith(".css") ? "text/css" : target.endsWith(".json") ? "application/json" : "text/html";
     res.writeHead(200, { "content-type": type });
     fs.createReadStream(target).pipe(res);
   });
@@ -404,7 +404,7 @@ for(const [device,width,height] of reviewSizes){
     await next();
     await page.click('#interestOptions [data-value="maybe"]');
     for(let i=0;i<5;i++)await next();
-    assert.match(await page.locator("#industryGroups").innerText(),/強積金 MPF/);
+    assert.equal(await page.locator("#industryGroups img").count(),1);
     await capture("scope");
     const failed=await page.evaluate(()=>{
       const pages=[...document.querySelectorAll(".flow-page")];
@@ -498,7 +498,7 @@ test("bottom shortcuts and optional conversations preserve sessions",async()=>{
  const page=await browser.newPage({viewport:{width:768,height:1024},reducedMotion:"reduce"});
  await page.goto(baseUrl+"/index.html?avaEntry=frontend");
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
- assert.equal(await page.locator("#headerVersion").innerText(),"v2.1.7");
+ assert.equal(await page.locator("#headerVersion").innerText(),"v2.1.8");
  await page.locator('[data-jump="industry-prospects"]').click();
  assert.equal(await page.locator('[data-step="industry-prospects"].active').count(),1);
  await page.locator('[data-jump="income-intro"]').click();
@@ -561,7 +561,7 @@ for (const viewport of [
         assert.equal(new Set(colors).size,3);
       }
       if(step==="industry"){
-        assert.equal(await current.locator('svg circle').count(),4);
+        assert.equal(await current.locator('img').count(),1);
         assert.equal(await current.locator('.scope-note').count(),0);
       }
       if(step==="ava-method"){
@@ -575,8 +575,8 @@ for (const viewport of [
         assert.equal(await current.locator('.disclaimer').count(),0);
       }
       if(step==="career-tradeoff"){
-        assert.equal(await current.locator('svg > path').count(),6);
-        assert.match(await current.innerText(),/你的未來/);
+        assert.equal(await current.locator('img').count(),1);
+        assert.match(await current.locator("img").getAttribute("alt"),/你的未來/);
         assert.match(await current.innerText(),/資格/);
       }
       await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
@@ -667,3 +667,21 @@ for (const viewport of [
   assert.deepEqual(errors,[]);await page.close();
  });
 }
+
+test('career comparison honors original choice and updates salary without losing focus',async()=>{
+ const page=await browser.newPage({viewport:{width:768,height:1024}});
+ for(const [choice,expected] of [['flexible',['目前工作','Flexible Path']],['fulltime',['目前工作','Full-time Path']],['unknown',['目前工作','Flexible Path','Full-time Path']]]){
+  await page.goto(baseUrl+'/index.html?avaEntry=frontend');await page.locator('[data-jump="industry-prospects"]').click();
+  for(const name of ['industry-prospects','industry','ava-method','career-ladder','career-tradeoff'])await page.locator(`[data-step="${name}"] [data-next]`).click();
+  await page.locator(`#pathOptions [data-value="${choice}"]`).click();await page.locator('[data-step="path-choice"] [data-next]').click();
+  if(choice==='unknown')await page.locator('[data-path-switch="flexible"]').click();
+  await page.locator('[data-step="paths"] [data-next]').click();await page.locator('[data-step="package-guide"] [data-next]').click();
+  await page.locator('#medInput').fill('100000');await page.locator('[data-step="income-input"] [data-next]').click();await page.locator('[data-step="income-result"] [data-next]').click();
+  assert.deepEqual(await page.locator('#careerComparison h3').allTextContents(),expected);
+  await page.locator('#salaryInput').fill('30000');await page.locator('#growthInput').fill('10');await page.locator('#bonusInput').fill('1');
+  const text=await page.locator('#careerComparison .current-job').innerText();assert.match(text,/390,000/);assert.match(text,/429,000/);assert.match(text,/570,999/);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'bonusInput');
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.screenshot({path:path.join(root,'ui-snapshots',`v218-comparison-${choice}.png`),fullPage:true});
+ }
+ await page.close();
+});
