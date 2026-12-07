@@ -562,6 +562,8 @@ for (const viewport of [
       }
       if(step==="industry"){
         assert.equal(await current.locator('img').count(),1);
+        await current.locator('img').evaluate(img=>img.decode());
+        assert.ok(await current.locator('img').evaluate(img=>img.naturalWidth>0));
         assert.equal(await current.locator('.scope-note').count(),0);
       }
       if(step==="ava-method"){
@@ -576,6 +578,8 @@ for (const viewport of [
       }
       if(step==="career-tradeoff"){
         assert.equal(await current.locator('img').count(),1);
+        await current.locator('img').evaluate(img=>img.decode());
+        assert.ok(await current.locator('img').evaluate(img=>img.naturalWidth>0));
         assert.match(await current.locator("img").getAttribute("alt"),/你的未來/);
         assert.match(await current.innerText(),/資格/);
       }
