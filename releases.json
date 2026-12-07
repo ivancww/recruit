@@ -1,8 +1,19 @@
 {
   "appId": "recruit",
   "schema": "ava-independent-release-v1",
-  "currentVersion": "v2.1.7",
+  "currentVersion": "v2.1.8",
   "releases": [
+    {
+      "id": "recruit-v2.1.8-20261207",
+      "version": "v2.1.8",
+      "publishedAt": "2026-12-07",
+      "published": true,
+      "title": "事業圖像及收入比較",
+      "changes": [
+        "採用已確認的事業發展圖像。",
+        "按所選路線呈現現職及收入比較。"
+      ]
+    },
     {
       "id": "recruit-v2.1.7-20261206",
       "version": "v2.1.7",
