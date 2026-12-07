@@ -684,6 +684,20 @@ for(const device of [{name:'ipad',width:768,height:1024},{name:'v5-unfolded',wid
   assert.deepEqual(await page.locator('#careerComparison h3').allTextContents(),expected);
   await page.locator('#salaryInput').fill('30000');await page.locator('#growthInput').fill('10');await page.locator('#bonusInput').fill('1');
   const text=await page.locator('#careerComparison .current-job').innerText();assert.match(text,/390,000/);assert.match(text,/429,000/);assert.match(text,/570,999/);
+  const flexible=page.locator('#careerComparison .flexible-comparison');
+  if(choice==='flexible'||choice==='unknown'){
+   assert.equal(await flexible.count(),1);
+   const annual=await page.evaluate(()=>JSON.parse(localStorage.getItem('ava:recruit:sessions:v2'))[0].income);
+   const simulation=require('../recruit-engine.js').calculate(annual);
+   const currentSalaries=[390000,429000,390000*Math.pow(1.1,4)];
+   const periods=flexible.locator('.flexible-income-period');
+   assert.equal(await periods.count(),3);
+   for(const [i,year] of [1,2,5].entries()){
+    const expected=Math.round(currentSalaries[i]+simulation.yearly[year].total);
+    const displayed=await periods.nth(i).locator('.flexible-income-total strong').innerText();
+    assert.ok(displayed.includes(expected.toLocaleString('en-US')),`year ${year} expected ${expected}, got ${displayed}`);
+   }
+  }else assert.equal(await flexible.count(),0);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'bonusInput');
   await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.screenshot({path:path.join(root,'ui-snapshots',`v218-comparison-${device.name}-${choice}.png`),fullPage:true});
  }
