@@ -244,9 +244,14 @@ const y=result.yearly[1],renew=y.rc+y.renewalBonus;document.getElementById("inco
       const choice=state.pathComparisonChoice || state.path;
       const both=choice==="unknown" || choice==="other";
       const selected=both?["flexible","fulltime"]:[choice==="fulltime"?"fulltime":"flexible"];
-      const current=`<article class="career-column current-job"><h3>目前工作</h3>${[["Today",1],["2 Years",2],["5 Years",5]].map(([label,n])=>`<div class="career-number"><span>${label}</span><strong>${salary?num(employed(n)):"輸入目前月薪"}</strong></div>`).join("")}</article>`;
-      const paths={flexible:["Flexible Path",["探索 · 保留主要收入來源","建立基礎 · 利用可安排時間發展","累積額外收入機會","評估下一步"]],fulltime:["Full-time Path",["New Agent · 建立專業與客戶基礎","個人業務 · 發展客戶服務","穩定發展 · 擴大收入來源","Management / AUM / 團隊方向"]]};
-      box.innerHTML=current+selected.map(id=>`<article class="career-column career-path"><h3>${paths[id][0]}</h3><div class="career-number"><span>第 1 年模擬${id==="flexible"?"額外收入":"收入"}</span><strong>${num(result.yearly[1].total)}</strong></div><ul>${paths[id][1].map(item=>`<li>${item}</li>`).join("")}</ul></article>`).join("");
+      const checkpoints=[["Today",1],["2 Years",2],["5 Years",5]];
+      const current=`<article class="career-column current-job"><h3>目前工作</h3>${checkpoints.map(([label,n])=>`<div class="career-number"><span>${label}</span><strong>${salary?num(employed(n)):"輸入目前月薪"}</strong></div>`).join("")}</article>`;
+      const flexible=`<article class="career-column career-path flexible-comparison"><h3>Flexible Path</h3><p class="comparison-intro">保留現職收入，同時建立額外保險收入來源</p>${checkpoints.map(([label,n])=>{
+        const extra=result.yearly[n].total;
+        return `<div class="flexible-income-period"><span class="career-period">${label}</span><div class="flexible-income-breakdown"><span>現職收入</span><strong>${salary?num(employed(n)):"請先輸入目前月薪"}</strong><span>額外保險收入（模擬）</span><strong>${num(extra)}</strong></div><div class="flexible-income-total"><span>合計年度收入</span><strong>${salary?num(employed(n)+extra):"請先輸入目前月薪"}</strong></div>${salary?`<small>較單靠現職增加 ${num(extra)}（模擬）</small>`:""}</div>`;
+      }).join("")}<p class="comparison-note">額外保險收入沿用現有 Recruitment Package 及第 1、2、5 年業務假設；兼職實際可達業務量及方案資格未經核實。合計僅為情境示範，並非收入保證。</p></article>`;
+      const fulltime=`<article class="career-column career-path"><h3>Full-time Path</h3><div class="career-number"><span>第 1 年模擬收入</span><strong>${num(result.yearly[1].total)}</strong></div><ul><li>New Agent · 建立專業與客戶基礎</li><li>個人業務 · 發展客戶服務</li><li>穩定發展 · 擴大收入來源</li><li>Management / AUM / 團隊方向</li></ul></article>`;
+      box.innerHTML=current+selected.map(id=>id==="flexible"?flexible:fulltime).join("");
     }
     fields.forEach(([id,key])=>{const el=document.getElementById(id);el.value=state.salary[key]??0;el.oninput=()=>{state.salary[key]=Number(el.value)||0;update();save()}});update();
   }
