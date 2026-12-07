@@ -672,8 +672,8 @@ for (const viewport of [
  });
 }
 
-test('career comparison honors original choice and updates salary without losing focus',async()=>{
- const page=await browser.newPage({viewport:{width:768,height:1024}});
+for(const device of [{name:'ipad',width:768,height:1024},{name:'v5-unfolded',width:717,height:1024},{name:'mobile',width:390,height:844},{name:'desktop',width:1440,height:900}]) test(`career comparison updates and respects choice on ${device.name}`,async()=>{
+ const page=await browser.newPage({viewport:{width:device.width,height:device.height}});
  for(const [choice,expected] of [['flexible',['目前工作','Flexible Path']],['fulltime',['目前工作','Full-time Path']],['unknown',['目前工作','Flexible Path','Full-time Path']]]){
   await page.goto(baseUrl+'/index.html?avaEntry=frontend');await page.locator('[data-jump="industry-prospects"]').click();
   for(const name of ['industry-prospects','industry','ava-method','career-ladder','career-tradeoff'])await page.locator(`[data-step="${name}"] [data-next]`).click();
@@ -685,7 +685,7 @@ test('career comparison honors original choice and updates salary without losing
   await page.locator('#salaryInput').fill('30000');await page.locator('#growthInput').fill('10');await page.locator('#bonusInput').fill('1');
   const text=await page.locator('#careerComparison .current-job').innerText();assert.match(text,/390,000/);assert.match(text,/429,000/);assert.match(text,/570,999/);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'bonusInput');
-  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.screenshot({path:path.join(root,'ui-snapshots',`v218-comparison-${choice}.png`),fullPage:true});
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));await page.screenshot({path:path.join(root,'ui-snapshots',`v218-comparison-${device.name}-${choice}.png`),fullPage:true});
  }
  await page.close();
 });
